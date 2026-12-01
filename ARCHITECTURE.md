@@ -44,6 +44,7 @@ sf-pi/
 │   ├── sf-ohana-spinner/
 │   ├── sf-pi-manager/
 │   ├── sf-planreview/
+│   ├── sf-session-insights/
 │   ├── sf-skills/
 │   ├── sf-slack/
 │   ├── sf-soql/

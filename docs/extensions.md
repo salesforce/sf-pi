@@ -198,6 +198,12 @@ Each extension owns one focused Salesforce workflow. Pick an outcome, then open 
   <span>Core manager — provides /sf-pi commands</span>
   <span class="sfpi-card-meta"><code class="sfpi-code-chip">/sf-pi</code></span>
 </a>
+<a class="sfpi-extension-card" href="./extensions/sf-session-insights">
+  <span class="sfpi-card-kicker">Assistive · on</span>
+  <strong>SF Session Insights</strong>
+  <span>On-demand token report for the current session: composition, per-tool share, and nested usage</span>
+  <span class="sfpi-card-meta"><code class="sfpi-code-chip">/sf-session-insights</code></span>
+</a>
 <a class="sfpi-extension-card" href="./extensions/sf-skills">
   <span class="sfpi-card-kicker">UI · on</span>
   <strong>SF Skills</strong>

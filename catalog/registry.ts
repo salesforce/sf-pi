@@ -338,6 +338,16 @@ export const SF_PI_REGISTRY: readonly SfPiExtension[] = [
     events: ["session_start","session_shutdown","input"],
   },
   {
+    id: "sf-session-insights",
+    name: "SF Session Insights",
+    description: "On-demand token report for the current session: composition, per-tool share, and nested usage",
+    file: "extensions/sf-session-insights/index.ts",
+    category: "assistive",
+    maturity: "experimental",
+    defaultEnabled: true,
+    commands: ["/sf-session-insights"],
+  },
+  {
     id: "sf-skills",
     name: "SF Skills",
     description: "Manage skills through one Skill Funnel: catalog every source (Claude/Codex/Cursor/custom/managed) → gate sources → toggle skills per scope (global/project) → resolve name conflicts, all compiled to native settings.skills[]. Toggle managed-library invocation via disable-model-invocation stamps on an effective tree. Plus a passive live-context HUD, forcedotcom/sf-skills install, per-skill usage counters, and prune. Pi's built-in MCP extension owns MCP configuration and readiness.",
