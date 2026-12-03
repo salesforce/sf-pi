@@ -8,8 +8,9 @@
  *   - thrown provider returns "error"
  *   - timed-out provider returns "timeout" without blocking the rest
  *   - results are sorted by extensionId for stable render order
+ *   - registrations are shared across duplicate module instances (Pi's jiti loader)
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getRegisteredDoctors,
   registerExtensionDoctor,
@@ -39,6 +40,20 @@ function buildReport(extensionId: string, severity: "ok" | "warn" = "ok"): Exten
 }
 
 describe("doctor registry", () => {
+  it("shares registrations across duplicate module instances", async () => {
+    // Pi's jiti loader (moduleCache: false) gives each extension entry its own
+    // copy of this module. A provider registered by one extension must still be
+    // visible to sf-pi-manager's copy, or `/sf-pi doctor` aggregates nothing.
+    vi.resetModules();
+    const producer = await import("../registry.ts");
+    vi.resetModules();
+    const consumer = await import("../registry.ts");
+    expect(consumer).not.toBe(producer);
+
+    producer.registerExtensionDoctor("sf-producer", async () => buildReport("sf-producer"));
+    expect(consumer.getRegisteredDoctors().map((d) => d.extensionId)).toEqual(["sf-producer"]);
+  });
+
   it("returns an empty list when no providers are registered", () => {
     expect(getRegisteredDoctors()).toEqual([]);
   });
