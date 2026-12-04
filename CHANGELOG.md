@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.367.2](https://github.com/salesforce/sf-pi/compare/v0.367.1...v0.367.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump the dev-minor-and-patch group across 1 directory with 10 updates ([#994](https://github.com/salesforce/sf-pi/issues/994)) ([5887cfe](https://github.com/salesforce/sf-pi/commit/5887cfe22dda5553235d3ec4bf19733310b38889))
+
 ## [0.367.1](https://github.com/salesforce/sf-pi/compare/v0.367.0...v0.367.1) (2026-12-04)
 
 
