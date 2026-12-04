@@ -55,6 +55,25 @@ describe("confirmDecision", () => {
     }
   });
 
+  it("reports the approval dialog as a permission request", async () => {
+    let options: { blockedKind?: string } | undefined;
+    const ctx = {
+      hasUI: true,
+      ui: {
+        select: async (_title: string, _choices: string[], opts?: { blockedKind?: string }) => {
+          options = opts;
+          return "Block";
+        },
+        notify: () => undefined,
+        setStatus: () => undefined,
+      },
+    } as unknown as ConfirmContext;
+
+    await confirmDecision(ctx, base);
+
+    expect(options?.blockedKind).toBe("permission");
+  });
+
   it("omits the session approval option when the envelope is allow-once only", async () => {
     let renderedChoices: string[] = [];
     await confirmDecision(

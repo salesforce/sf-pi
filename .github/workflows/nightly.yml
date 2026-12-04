@@ -65,9 +65,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - pi-version: "1.5.1"
+          - pi-version: "1.7.0"
             experimental: false
-          - pi-version: "1.6.0"
+          - pi-version: "1.8.0"
             experimental: false
           - pi-version: "latest"
             experimental: true

@@ -107,7 +107,6 @@ import {
 } from "./lib/announcements.ts";
 import { handleSkills, parseSkillsArgs } from "./lib/skill-sources-command.ts";
 import { handleDoctor, parseDoctorArgs } from "./lib/doctor-command.ts";
-import { handleTelemetry, parseTelemetryArgs } from "./lib/telemetry-command.ts";
 import {
   handleAutoUpdate,
   parseAutoUpdateArgs,
@@ -115,8 +114,6 @@ import {
 } from "./lib/auto-update-command.ts";
 import { createAgentSettledUpdateCoordinator } from "./lib/auto-update-coordinator.ts";
 import { registerAutoUpdateTranscript } from "./lib/auto-update-transcript.ts";
-import { assertTelemetryDefault } from "../../lib/common/privacy/assert-default.ts";
-import { getTelemetryState } from "../../lib/common/privacy/state.ts";
 import {
   refreshRuntimeDiagnosticsCache,
   runDoctorDiagnostics,
@@ -172,7 +169,7 @@ const TOP_LEVEL_COMPLETIONS: readonly SfPiCompletionOption[] = [
   },
   {
     value: "status",
-    description: "Show sf-pi package, privacy, display, and extension status",
+    description: "Show sf-pi package, display, and extension status",
     appendSpace: true,
   },
   { value: "open", description: "Open an extension detail or settings page", appendSpace: true },
@@ -185,19 +182,8 @@ const TOP_LEVEL_COMPLETIONS: readonly SfPiCompletionOption[] = [
   { value: "announcements", description: "List or acknowledge sf-pi announcements" },
   { value: "skills", description: "Show skill-source wiring diagnostics" },
   { value: "doctor", description: "Diagnose and repair sf-pi startup or skill setup" },
-  {
-    value: "telemetry",
-    description: "Show or change pi anonymous-telemetry posture",
-    appendSpace: true,
-  },
   { value: "auto-update", description: "Manage opt-in Native Auto Update", appendSpace: true },
   { value: "help", description: "Show the sf-pi command reference" },
-];
-
-const TELEMETRY_COMPLETIONS: readonly SfPiCompletionOption[] = [
-  { value: "status", description: "Show pi anonymous-telemetry posture" },
-  { value: "on", description: "Opt back in to pi anonymous install/update telemetry" },
-  { value: "off", description: "Disable pi anonymous install/update telemetry" },
 ];
 
 const AUTO_UPDATE_COMPLETIONS: readonly SfPiCompletionOption[] = [
@@ -252,7 +238,6 @@ type CommandArgs = {
     | "announcements"
     | "skills"
     | "doctor"
-    | "telemetry"
     | "auto-update"
     | "help";
   /**
@@ -310,27 +295,6 @@ export default function sfPiManagerExtension(pi: ExtensionAPI) {
   };
 
   pi.on("session_start", async (event, ctx) => {
-    // Idempotent: writes pi setting + audit record only when the key is
-    // currently undefined. Respects an explicit `true` user opt-in.
-    // Emits a one-time pi.appendEntry notice on the session that flips it.
-    try {
-      const result = assertTelemetryDefault({ sfPiVersion: PACKAGE_VERSION });
-      if (result.shouldNotify && ctx.hasUI) {
-        // Surface the one-time notice as a passive notification. We use
-        // notify rather than appendEntry-driven output so the user sees
-        // it immediately on the session that flipped the default; the
-        // setting itself is now persisted, so subsequent sessions stay
-        // silent.
-        ctx.ui.notify(
-          "\u{1F512} sf-pi disabled pi's anonymous install/update telemetry by default. " +
-            "Version-update checks remain enabled. Run /sf-pi telemetry on to opt back in, " +
-            "or /sf-pi telemetry status for details.",
-          "info",
-        );
-      }
-    } catch {
-      // Privacy default is best-effort — must never break session_start.
-    }
     try {
       // Best-effort: rewrite stale `!extensions/<old>/index.ts` filter
       // entries so users who explicitly disabled a renamed extension keep
@@ -399,10 +363,6 @@ export function getSfPiArgumentCompletions(prefix: string): SfPiArgumentCompleti
 
   const sub = context.tokens[0]?.toLowerCase();
   if (!sub) return null;
-
-  if ((sub === "telemetry" || sub === "tel") && context.tokenIndex === 1) {
-    return completeArgumentTail(TELEMETRY_COMPLETIONS, context);
-  }
 
   if (
     (sub === "auto-update" || sub === "autoupdate" || sub === "update-auto") &&
@@ -509,10 +469,6 @@ export function parseCommandArgs(raw: string): CommandArgs {
   if (sub === "doctor" || sub === "dr") {
     const rest = tokens.slice(1).join(" ");
     return { subcommand: "doctor", scope, rest };
-  }
-  if (sub === "telemetry" || sub === "tel") {
-    const rest = tokens.slice(1).join(" ");
-    return { subcommand: "telemetry", scope, rest };
   }
   if (sub === "auto-update" || sub === "autoupdate" || sub === "update-auto") {
     const rest = tokens.slice(1).join(" ");
@@ -627,11 +583,6 @@ export async function handleCommand(
       // the replacement runtime's session_start hook refreshes the nudge.
       if (reloaded) return;
       updateDoctorNudge(ctx);
-      break;
-    }
-    case "telemetry": {
-      const telArgs = parseTelemetryArgs(args.rest ?? "");
-      await handleTelemetry(ctx, telArgs, PACKAGE_VERSION);
       break;
     }
     case "auto-update": {
@@ -882,10 +833,6 @@ async function handleStatus(
 
   const enabledCount = states.filter((e) => e.enabled).length;
   const display = readEffectiveSfPiDisplaySettings(ctx.cwd);
-  const telemetry = getTelemetryState();
-  const telemetryLine = telemetry.effectivelyEnabled
-    ? `Privacy: telemetry on (${telemetry.source === "user-override" ? "user override" : "unset"})`
-    : `Privacy: telemetry off (${telemetry.source === "sf-pi-default" ? "sf-pi default" : "user override"})`;
 
   const lines = [
     "sf-pi Extension Suite",
@@ -894,7 +841,6 @@ async function handleStatus(
     `Package root: ${PACKAGE_ROOT}`,
     `Extensions: ${enabledCount}/${states.length} enabled`,
     `Display profile: ${display.profile} (${describeDisplaySettingsSource(display)})`,
-    telemetryLine,
     `Settings scope: ${scope}`,
     `Package in settings: ${match ? "yes" : "no"}`,
     match ? `Settings file: ${match.settingsPath}` : "",
@@ -972,7 +918,6 @@ function handleHelp(ctx: ExtensionCommandContext): void {
     `  /${COMMAND_NAME} announcements [...]       List/dismiss/reset sf-pi announcements`,
     `  /${COMMAND_NAME} skills [...]              Skill-source summary (manage in /sf-skills)`,
     `  /${COMMAND_NAME} doctor [fix ...]          Diagnose and repair startup/skill setup`,
-    `  /${COMMAND_NAME} telemetry [status|on|off] Show or change pi anonymous-telemetry posture`,
     `  /${COMMAND_NAME} auto-update [status|on|off|run] Manage native auto-update`,
     `  /${COMMAND_NAME} help                      Show this help`,
     "",

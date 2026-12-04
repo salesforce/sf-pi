@@ -8,7 +8,7 @@ date: 2026-07-22
 
 SF Pi distinguishes **loadable** Pi releases from **audited** Pi releases. Lack of an audit is not evidence of incompatibility, so a newly published stable Pi 1.x release must not preemptively disable every SF Pi extension.
 
-ADR 0155 raises the hard loadable range to stable Pi `>=1.5.1 <2.0.0` so SF Pi can delegate package release notes, terminal Mermaid analysis, and blocked input status to Pi. Pi `1.5.1` is the **Pi Runtime Floor**, and exact Pi `1.5.2` is the **Pi Runtime Audit Edge** and recommended development runtime. Runtimes below the floor, prereleases, and Pi 2.x or later remain blocked with bounded repair guidance. The required-CI audit range is `>=1.5.1 <1.5.3`.
+ADR 0158 raises the hard loadable range to stable Pi `>=1.7.0 <2.0.0` so SF Pi can delete its install-telemetry opt-out, which Pi 1.7.0 made unnecessary. Pi `1.7.0` is the **Pi Runtime Floor**, and exact Pi `1.8.0` is the **Pi Runtime Audit Edge** and recommended development runtime. Runtimes below the floor, prereleases, and Pi 2.x or later remain blocked with bounded repair guidance. The required-CI audit range is `>=1.7.0 <1.8.1`.
 
 When a stable runtime is inside the hard range but above the audit ceiling, SF Pi:
 
@@ -18,7 +18,7 @@ When a stable runtime is inside the hard range but above the audit ceiling, SF P
 4. does not recommend a downgrade without a concrete failure; and
 5. allows Pi's native update surface to offer the release.
 
-Package metadata follows the hard range (`>=1.5.1 <2.0.0`) so npm does not reject a newly published stable Pi 1.x release. Development dependencies remain pinned to the latest exact audited runtime. Required nightly compatibility covers exact Pi 1.5.1 and 1.5.2; a non-blocking `latest` canary reports future drift so maintainers can advance the audit ceiling after evidence arrives.
+Package metadata follows the hard range (`>=1.7.0 <2.0.0`) so npm does not reject a newly published stable Pi 1.x release. Development dependencies remain pinned to the latest exact audited runtime. Required nightly compatibility covers exact Pi 1.7.0 and 1.8.0; a non-blocking `latest` canary reports future drift so maintainers can advance the audit ceiling after evidence arrives.
 
 The Pi 1.5.1 floor and 1.5.2 edge audits establish compatibility for complete Providers, native tool execution and nested calls, built-in MCP ownership, canonical MCP tool identity, project MCP overrides, canonical session context, actionable extension boundaries, aborted settlement state, user and custom run-start discrimination, authentication, custom TUI behavior, configurable result padding, published theme validation, compaction, retry recovery, and native tool-pattern filtering. Exact-runtime type checking and full suites cover provider registration, provider-neutral Gateway dispatch, Docs/Slack auth-only providers, credential resolution, lifecycle teardown, shared masked input, actionable settlement quality gates, and Guardrail mediation of normalized MCP tool names.
 

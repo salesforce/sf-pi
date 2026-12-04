@@ -757,7 +757,7 @@
     "entry": "extensions/sf-guardrail/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 7122
+    "srcLoc": 7124
   },
   {
     "id": "sf-herdr",
@@ -1183,7 +1183,7 @@
     "entry": "extensions/sf-pi-manager/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 4961
+    "srcLoc": 4793
   },
   {
     "id": "sf-planreview",
@@ -1507,6 +1507,6 @@
     "entry": "extensions/sf-welcome/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 6462
+    "srcLoc": 6407
   }
 ]

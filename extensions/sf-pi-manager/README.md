@@ -33,15 +33,15 @@ commands. Explicit subcommands remain direct and scriptable.
 
 ## Configuration
 
-Manager-owned settings include package filters, shared display profile, privacy
-preference controls, announcements/recommendations state, doctor repairs, and
-opt-in Native Auto Update. Project settings override global settings where a
-surface supports both scopes.
+Manager-owned settings include package filters, shared display profile,
+announcements/recommendations state, doctor repairs, and opt-in Native Auto
+Update. Project settings override global settings where a surface supports both
+scopes.
 
-SF Pi sets Pi's anonymous install/update telemetry preference to `false` only
-when the user has never chosen a value. Explicit `true` or `false` choices are
-preserved and `/sf-pi telemetry` reports whether the value is an SF Pi default or
-user override.
+The Manager does not write Pi's privacy or network settings. Pi 1.7.0 removed
+install telemetry, so the earlier `/sf-pi telemetry` command is gone; see
+[Privacy](../../docs/privacy.md) to remove the leftover `enableInstallTelemetry`
+key by hand.
 
 Native Auto Update is off by default. When enabled, due work waits for a
 non-aborted interactive `agent_settled` boundary, uses an atomic machine lock,
