@@ -1,10 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /** Registration smoke test: factory registers its surfaces without network, exec, or credentials. */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getRegisteredDoctors,
   resetExtensionDoctorRegistry,
 } from "../../../lib/common/doctor/registry.ts";
+import { addWorkspace, createWorkspaceStore } from "../lib/workspaces.ts";
 
 function fakePi() {
   return {
@@ -17,8 +21,19 @@ function fakePi() {
   };
 }
 
+// The factory registers providers for every saved Fin workspace, so keep the
+// developer's real workspace list out of these assertions.
+let agentDir: string;
+
+beforeEach(() => {
+  agentDir = mkdtempSync(path.join(tmpdir(), "sf-fin-smoke-"));
+  vi.stubEnv("PI_CODING_AGENT_DIR", agentDir);
+});
+
 afterEach(() => {
   resetExtensionDoctorRegistry();
+  vi.unstubAllEnvs();
+  rmSync(agentDir, { recursive: true, force: true });
 });
 
 describe("sf-fin", () => {
@@ -44,6 +59,23 @@ describe("sf-fin", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(pi.exec).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+
+  it("registers the three sign-in providers for each saved named workspace", async () => {
+    expect(addWorkspace(createWorkspaceStore(), "example", "test").ok).toBe(true);
+    const mod = await import("../index.ts");
+    const pi = fakePi();
+
+    mod.default(pi as never);
+
+    expect(pi.registerProvider.mock.calls.map(([provider]) => provider.id)).toEqual([
+      "sf-fin",
+      "sf-fin-agent",
+      "sf-fin-browser",
+      "sf-fin-example",
+      "sf-fin-agent-example",
+      "sf-fin-browser-example",
+    ]);
   });
 
   it("offers flat subcommand completions including install and debug", async () => {
