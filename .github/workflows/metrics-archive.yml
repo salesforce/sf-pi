@@ -121,11 +121,13 @@ jobs:
           extension, or user machine sends events to this archive.
           EOF
 
-          if git diff --quiet --exit-code; then
+          # Stage first: the first snapshot's files are untracked, and
+          # `git diff` without --cached ignores untracked files.
+          git add README.md latest.json snapshots/
+          if git diff --cached --quiet --exit-code; then
             echo "No metrics changes to commit."
             exit 0
           fi
 
-          git add README.md latest.json snapshots/
           git commit -m "chore(metrics): archive ${metrics_day} aggregate metrics"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" metrics
