@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.367.1](https://github.com/salesforce/sf-pi/compare/v0.367.0...v0.367.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ci:** isolate the sf-fin smoke test and unblock the metrics archive ([#995](https://github.com/salesforce/sf-pi/issues/995)) ([6917265](https://github.com/salesforce/sf-pi/commit/6917265de325de06bfdb34b025b403791e0bf038))
+
 ## [0.367.0](https://github.com/salesforce/sf-pi/compare/v0.366.1...v0.367.0) (2026-12-04)
 
 
