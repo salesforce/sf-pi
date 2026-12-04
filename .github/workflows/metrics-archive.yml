@@ -36,22 +36,32 @@ jobs:
           day="$(date -u +%F)"
           out="/tmp/sf-pi-metrics-${day}.json"
 
+          # Each response goes to a file: the release list exceeds the Linux
+          # per-argument limit (128 KiB), so --argjson fails with E2BIG.
+          raw="$(mktemp -d)"
           gh_json() {
-            local endpoint="$1"
+            local endpoint="$1" file="$2"
             gh api \
               -H "Accept: application/vnd.github+json" \
               -H "X-GitHub-Api-Version: 2022-11-28" \
-              "$endpoint" 2>/dev/null || echo 'null'
+              "$endpoint" > "$file" 2>/dev/null || echo 'null' > "$file"
           }
 
+          gh_json "/repos/${GITHUB_REPOSITORY}/traffic/views?per=day" "$raw/views.json"
+          gh_json "/repos/${GITHUB_REPOSITORY}/traffic/clones?per=day" "$raw/clones.json"
+          gh_json "/repos/${GITHUB_REPOSITORY}/traffic/popular/referrers" "$raw/referrers.json"
+          gh_json "/repos/${GITHUB_REPOSITORY}/traffic/popular/paths" "$raw/paths.json"
+          gh_json "/repos/${GITHUB_REPOSITORY}/releases?per_page=100" "$raw/releases.json"
+
+          # --slurpfile binds each file as a one-element array; [0] unwraps it.
           jq -n \
             --arg generatedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --arg repository "$GITHUB_REPOSITORY" \
-            --argjson githubViews "$(gh_json "/repos/${GITHUB_REPOSITORY}/traffic/views?per=day")" \
-            --argjson githubClones "$(gh_json "/repos/${GITHUB_REPOSITORY}/traffic/clones?per=day")" \
-            --argjson githubReferrers "$(gh_json "/repos/${GITHUB_REPOSITORY}/traffic/popular/referrers")" \
-            --argjson githubPaths "$(gh_json "/repos/${GITHUB_REPOSITORY}/traffic/popular/paths")" \
-            --argjson githubReleases "$(gh_json "/repos/${GITHUB_REPOSITORY}/releases?per_page=100")" \
+            --slurpfile githubViews "$raw/views.json" \
+            --slurpfile githubClones "$raw/clones.json" \
+            --slurpfile githubReferrers "$raw/referrers.json" \
+            --slurpfile githubPaths "$raw/paths.json" \
+            --slurpfile githubReleases "$raw/releases.json" \
             '{
               schemaVersion: 1,
               generatedAt: $generatedAt,
@@ -62,11 +72,11 @@ jobs:
               },
               repository: $repository,
               github: {
-                views: $githubViews,
-                clones: $githubClones,
-                popularReferrers: $githubReferrers,
-                popularPaths: $githubPaths,
-                releases: ($githubReleases | if type == "array" then map({
+                views: $githubViews[0],
+                clones: $githubClones[0],
+                popularReferrers: $githubReferrers[0],
+                popularPaths: $githubPaths[0],
+                releases: ($githubReleases[0] | if type == "array" then map({
                   id,
                   tag_name,
                   name,
