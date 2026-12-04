@@ -6,12 +6,12 @@ import { buildRuntimeUpdateAdvice } from "../doctor/diagnostics.ts";
 describe("buildRuntimeUpdateAdvice", () => {
   it("reports the exact audited runtime without blocking future stable updates", () => {
     const advice = buildRuntimeUpdateAdvice({
-      piVersion: "1.6.0",
-      installedPiPackageVersion: "1.6.0",
+      piVersion: "1.8.0",
+      installedPiPackageVersion: "1.8.0",
       allPiPaths: ["/tmp/bin/pi"],
     });
 
-    expect(advice.join("\n")).toContain("inside the audited >=1.5.1 <1.6.1 window");
+    expect(advice.join("\n")).toContain("inside the audited >=1.7.0 <1.8.1 window");
     expect(advice.join("\n")).toContain("newer stable pre-2.0 releases");
     expect(advice.join("\n")).not.toContain("No unbounded Pi update is recommended");
     expect(advice.join("\n")).not.toContain("npm install -g");
@@ -19,8 +19,8 @@ describe("buildRuntimeUpdateAdvice", () => {
 
   it("loads a newer stable Pi without recommending a downgrade", () => {
     const advice = buildRuntimeUpdateAdvice({
-      piVersion: "1.7.0",
-      installedPiPackageVersion: "1.7.0",
+      piVersion: "1.9.0",
+      installedPiPackageVersion: "1.9.0",
       allPiPaths: ["/tmp/bin/pi"],
     });
 
@@ -36,9 +36,9 @@ describe("buildRuntimeUpdateAdvice", () => {
       allPiPaths: ["/tmp/bin/pi"],
     });
 
-    expect(advice[0]).toContain("loads stable Pi >=1.5.1 <2.0.0");
+    expect(advice[0]).toContain("loads stable Pi >=1.7.0 <2.0.0");
     expect(advice).toContain(
-      "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.0 --force",
+      "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 --force",
     );
   });
 
@@ -49,9 +49,9 @@ describe("buildRuntimeUpdateAdvice", () => {
       allPiPaths: ["/tmp/bin/pi"],
     });
 
-    expect(advice[0]).toContain("loads stable Pi >=1.5.1 <2.0.0");
+    expect(advice[0]).toContain("loads stable Pi >=1.7.0 <2.0.0");
     expect(advice).toContain(
-      "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.0 --force",
+      "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 --force",
     );
   });
 
@@ -62,9 +62,9 @@ describe("buildRuntimeUpdateAdvice", () => {
       allPiPaths: ["/tmp/bin/pi"],
     });
 
-    expect(advice[0]).toContain("loads stable Pi >=1.5.1 <2.0.0");
+    expect(advice[0]).toContain("loads stable Pi >=1.7.0 <2.0.0");
     expect(advice).toContain(
-      "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.0 --force",
+      "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 --force",
     );
   });
 
@@ -79,7 +79,7 @@ describe("buildRuntimeUpdateAdvice", () => {
     expect(advice.join("\n")).toContain("npm release-age policy detected");
     expect(advice.join("\n")).toContain("min-release-age=1440");
     expect(advice).toContain(
-      "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.0 --force --min-release-age=0",
+      "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 --force --min-release-age=0",
     );
   });
 
@@ -93,7 +93,7 @@ describe("buildRuntimeUpdateAdvice", () => {
 
     expect(advice.join("\n")).toContain("before=2026-05-18T00:00:00.000Z");
     expect(advice).toContain(
-      "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.6.0 --force --before=null --min-release-age=0",
+      "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 --force --before=null --min-release-age=0",
     );
   });
 });

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { RpcClient } from "@earendil-works/pi-coding-agent";
 
 import { API_KEY_ENV, PROVIDER_NAME } from "../lib/config.ts";
-import { toProviderModelConfig } from "../lib/models.ts";
+import { isPiCatalogBackedGatewayModelId, toProviderModelConfig } from "../lib/models.ts";
 
 const tempDirs: string[] = [];
 const repoRoot = path.resolve(import.meta.dirname, "../../..");
@@ -23,7 +23,9 @@ const cliPath = path.join(
 );
 const extensionPath = path.join(repoRoot, "extensions", "sf-llm-gateway", "index.ts");
 
-const DISCOVERED_PRIMARY_MODEL = "gpt-4";
+// The Gateway admits only IDs in Pi's built-in catalog, and Pi retires old IDs
+// (Pi 1.7.0 removed gpt-4). Use IDs present in every audited runtime.
+const DISCOVERED_PRIMARY_MODEL = "gpt-4.1";
 const DISCOVERED_SECONDARY_MODEL = "gpt-4o";
 
 interface RuntimeHarness {
@@ -176,6 +178,11 @@ afterEach(() => {
 });
 
 describe("Gateway thinking ownership through real Pi", () => {
+  it("uses fixture models that Pi's catalog still backs", () => {
+    expect(isPiCatalogBackedGatewayModelId(DISCOVERED_PRIMARY_MODEL)).toBe(true);
+    expect(isPiCatalogBackedGatewayModelId(DISCOVERED_SECONDARY_MODEL)).toBe(true);
+  });
+
   it("preserves low across startup, commands, and Gateway model switches", async () => {
     const runtime = await startRuntime("low");
     const { client, settingsPath } = runtime;

@@ -27,7 +27,6 @@ This is a selected interface guide, not a hand-maintained complete file map:
 | `display/`                    | Shared result details, diagnostics, profiles, and width-safe rendering      |
 | `doctor/`                     | Read-only diagnostics and explicitly confirmed repairs                      |
 | `secure-credential-prompt.ts` | Fixed-mask credential entry while Pi owns persistence/logout                |
-| `privacy/`                    | Telemetry-default assertion and state                                       |
 | `session/`                    | Active-branch session projection helpers                                    |
 | `windows-spawn.ts`            | Shell-free launch of `.cmd`-wrapped CLIs (sf, npm, pi, …) on Windows        |
 | `open-external.ts`            | Shell-free URL and folder opening on macOS, Windows, and Linux              |
@@ -74,7 +73,6 @@ This complete top-level inventory is generated from `lib/common/`. Directory cou
 | `pi-paths.ts`                  | module    |                     1 |               0 |
 | `plannotator-release.ts`       | module    |                     1 |               0 |
 | `plannotator-runtime.ts`       | module    |                     1 |               0 |
-| `privacy/`                     | directory |                     2 |               2 |
 | `redaction.ts`                 | module    |                     1 |               0 |
 | `runtime-floor.ts`             | module    |                     1 |               0 |
 | `safe-command-handler.ts`      | module    |                     1 |               0 |

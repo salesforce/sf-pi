@@ -35,7 +35,7 @@ Inside Pi:
 ```
 
 The supported Pi range is currently
-`>=1.5.1 <2.0.0`. Exact Pi `1.6.0` is the latest audited and recommended runtime.
+`>=1.7.0 <2.0.0`. Exact Pi `1.8.0` is the latest audited and recommended runtime.
 
 See [Installation](./docs/install.md) for updates, project-local setup, platform
 notes, fonts, and recovery. Follow [Quickstart](./docs/quickstart.md) for a first
@@ -83,9 +83,8 @@ disabled when unavailable.
 
 ## Privacy and security
 
-SF Pi collects no active runtime telemetry. It defaults Pi's anonymous
-install/update ping off only when the user has not already chosen a setting, and
-preserves explicit user preferences. See [Privacy](./docs/privacy.md), the
+SF Pi collects no active runtime telemetry and does not write Pi's privacy or
+network settings. See [Privacy](./docs/privacy.md), the
 [Security model](./docs/security-model.md), and [Security policy](./SECURITY.md).
 
 Start troubleshooting with `/sf-pi doctor`, then use the generated

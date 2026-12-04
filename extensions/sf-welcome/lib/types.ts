@@ -242,15 +242,6 @@ export interface CaBundleNudgeSummary {
   message: string;
 }
 
-/** Compact splash payload for the Privacy row.
- *  Computed from lib/common/privacy/state.ts at every collect call. */
-export interface PrivacyStatusSummary {
-  /** True when pi will currently send the anonymous install/update ping. */
-  telemetryEnabled: boolean;
-  /** Where the current value comes from. Drives the row label and color. */
-  source: "sf-pi-default" | "user-override" | "unset";
-}
-
 export interface SplashData {
   modelName: string;
   providerName: string;
@@ -306,9 +297,6 @@ export interface SplashData {
    *  non-darwin platform. Only renders one row — no live probing on the
    *  splash hot path. */
   caBundleNudge?: CaBundleNudgeSummary;
-  /** Telemetry posture (sf-pi default opts users out of pi's anonymous
-   *  install/update ping). Always present after the first collect. */
-  privacy?: PrivacyStatusSummary;
   /** True while the first full filesystem/settings hydration pass is pending. */
   loading?: boolean;
   /** True while Slack auth status is still being checked. */
