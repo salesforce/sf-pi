@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.367.3](https://github.com/salesforce/sf-pi/compare/v0.367.2...v0.367.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ci:** commit the first metrics archive snapshot ([#997](https://github.com/salesforce/sf-pi/issues/997)) ([f77c069](https://github.com/salesforce/sf-pi/commit/f77c069dffc3530707db1f98006be8c5b33fc313))
+* **deps:** bump the actions-minor-and-patch group across 1 directory with 3 updates ([#981](https://github.com/salesforce/sf-pi/issues/981)) ([bb84998](https://github.com/salesforce/sf-pi/commit/bb84998156703abd306f6e746ed1179e7561f675))
+* **deps:** bump the prod-minor-and-patch group across 1 directory with 6 updates ([#988](https://github.com/salesforce/sf-pi/issues/988)) ([6bc8011](https://github.com/salesforce/sf-pi/commit/6bc8011b826e61a8a271ffb59b662eb7de1907f1))
+
 ## [0.367.2](https://github.com/salesforce/sf-pi/compare/v0.367.1...v0.367.2) (2026-12-04)
 
 
