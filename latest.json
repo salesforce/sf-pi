@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T19:09:59Z",
+  "generatedAt": "2026-12-05T07:44:40Z",
   "source": "github-actions",
   "privacy": {
     "activeRuntimeTelemetry": false,
@@ -13,6 +13,22 @@
     "popularReferrers": null,
     "popularPaths": null,
     "releases": [
+      {
+        "id": 470068392,
+        "tag_name": "v0.367.4",
+        "name": "v0.367.4",
+        "published_at": "2026-12-05T06:03:32Z",
+        "html_url": "https://github.com/salesforce/sf-pi/releases/tag/v0.367.4",
+        "assets": []
+      },
+      {
+        "id": 469605987,
+        "tag_name": "v0.367.3",
+        "name": "v0.367.3",
+        "published_at": "2026-12-04T19:16:49Z",
+        "html_url": "https://github.com/salesforce/sf-pi/releases/tag/v0.367.3",
+        "assets": []
+      },
       {
         "id": 469569507,
         "tag_name": "v0.367.2",
@@ -795,22 +811,6 @@
         "name": "v0.330.0",
         "published_at": "2026-10-06T16:19:47Z",
         "html_url": "https://github.com/salesforce/sf-pi/releases/tag/v0.330.0",
-        "assets": []
-      },
-      {
-        "id": 404854533,
-        "tag_name": "v0.329.0",
-        "name": "v0.329.0",
-        "published_at": "2026-10-06T15:00:18Z",
-        "html_url": "https://github.com/salesforce/sf-pi/releases/tag/v0.329.0",
-        "assets": []
-      },
-      {
-        "id": 404109730,
-        "tag_name": "v0.328.1",
-        "name": "v0.328.1",
-        "published_at": "2026-10-05T21:38:08Z",
-        "html_url": "https://github.com/salesforce/sf-pi/releases/tag/v0.328.1",
         "assets": []
       }
     ]
