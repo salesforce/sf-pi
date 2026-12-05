@@ -451,7 +451,7 @@ describe("resolveOrgIdentity", () => {
       const fetchImpl = vi
         .fn()
         .mockResolvedValueOnce(denied())
-        .mockResolvedValueOnce(restRoot(`https://login.example.com/id/00D000000000002AAA/${USER}`));
+        .mockResolvedValueOnce(restRoot(`https://login.example.com/id/00D000000000011AAA/${USER}`));
 
       await expect(
         mod.resolveOrgIdentity(connWithStoredOrg(ORG), { fetchImpl }),
