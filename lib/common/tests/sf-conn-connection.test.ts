@@ -366,6 +366,133 @@ describe("resolveOrgIdentity", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  describe("when userinfo returns 403", () => {
+    const ORG = "00D000000000001AAA";
+    const USER = "005000000000001AAA";
+    const restRoot = (identity: string) =>
+      new Response(JSON.stringify({ identity, sobjects: "/services/data/v68.0/sobjects" }), {
+        status: 200,
+      });
+    const denied = () =>
+      new Response(
+        JSON.stringify({ error: "example_code", error_description: "example denial reason" }),
+        {
+          status: 403,
+          headers: { "WWW-Authenticate": 'Bearer error="example_code"' },
+        },
+      );
+    const connWithStoredOrg = (orgId: string | undefined) =>
+      ({
+        accessToken: "TOKEN",
+        instanceUrl: "https://example.my.salesforce.com",
+        getApiVersion: () => "68.0",
+        getAuthInfoFields: () => ({ orgId }),
+        refreshAuth: vi.fn(),
+        identity: vi.fn(),
+      }) as unknown as Connection;
+
+    test("resolves identity from the REST root identity URL for the stored org", async () => {
+      const mod = await import("../sf-conn/connection.ts");
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValueOnce(denied())
+        .mockResolvedValueOnce(restRoot(`https://login.example.com/id/${ORG}/${USER}`));
+      const conn = connWithStoredOrg(ORG);
+
+      await expect(mod.resolveOrgIdentity(conn, { fetchImpl })).resolves.toEqual({
+        org_id: ORG,
+        instance_url: "https://example.my.salesforce.com",
+        user_id: USER,
+      });
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+      expect(fetchImpl.mock.calls[1][0]).toBe(
+        "https://example.my.salesforce.com/services/data/v68.0/",
+      );
+      expect(fetchImpl.mock.calls[1][1]).toEqual(
+        expect.objectContaining({ method: "GET", headers: { Authorization: "Bearer TOKEN" } }),
+      );
+      expect(
+        (conn as unknown as { refreshAuth: ReturnType<typeof vi.fn> }).refreshAuth,
+      ).not.toHaveBeenCalled();
+    });
+
+    test("refreshes a stale token once when the REST fallback returns 401", async () => {
+      const mod = await import("../sf-conn/connection.ts");
+      const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
+        const token = new Headers(init?.headers).get("Authorization");
+        if (url.endsWith("/services/oauth2/userinfo")) return denied();
+        return token === "Bearer OLD"
+          ? new Response("", { status: 401 })
+          : restRoot(`https://login.example.com/id/${ORG}/${USER}`);
+      });
+      const conn = {
+        accessToken: "OLD",
+        instanceUrl: "https://example.my.salesforce.com",
+        getApiVersion: () => "68.0",
+        getAuthInfoFields: () => ({ orgId: ORG }),
+        refreshAuth: vi.fn().mockImplementation(function (this: { accessToken: string }) {
+          this.accessToken = "NEW";
+          return Promise.resolve();
+        }),
+        identity: vi.fn(),
+      } as unknown as Connection;
+
+      await expect(mod.resolveOrgIdentity(conn, { fetchImpl })).resolves.toMatchObject({
+        org_id: ORG,
+        user_id: USER,
+      });
+      expect(
+        (conn as unknown as { refreshAuth: ReturnType<typeof vi.fn> }).refreshAuth,
+      ).toHaveBeenCalledTimes(1);
+    });
+
+    test("fails closed when the identity URL names a different org", async () => {
+      const mod = await import("../sf-conn/connection.ts");
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValueOnce(denied())
+        .mockResolvedValueOnce(restRoot(`https://login.example.com/id/00D000000000011AAA/${USER}`));
+
+      await expect(
+        mod.resolveOrgIdentity(connWithStoredOrg(ORG), { fetchImpl }),
+      ).rejects.toMatchObject({
+        name: "OrgIdentityHttpError",
+        status: 403,
+        message: expect.stringContaining("does not match the authenticated org"),
+      });
+    });
+
+    test("fails closed without a stored org to verify against", async () => {
+      const mod = await import("../sf-conn/connection.ts");
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValueOnce(denied())
+        .mockResolvedValueOnce(restRoot(`https://login.example.com/id/${ORG}/${USER}`));
+
+      await expect(
+        mod.resolveOrgIdentity(connWithStoredOrg(undefined), { fetchImpl }),
+      ).rejects.toMatchObject({ name: "OrgIdentityHttpError", status: 403 });
+    });
+
+    test("reports the Salesforce reason, not the token, when the fallback also fails", async () => {
+      const mod = await import("../sf-conn/connection.ts");
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValueOnce(denied())
+        .mockResolvedValueOnce(new Response("", { status: 403 }));
+
+      const error = (await mod
+        .resolveOrgIdentity(connWithStoredOrg(ORG), { fetchImpl })
+        .catch((err: unknown) => err)) as Error & { status?: number };
+
+      expect(error).toMatchObject({ name: "OrgIdentityHttpError", status: 403 });
+      expect(error.message).toContain("userinfo request failed with HTTP 403");
+      expect(error.message).toContain("example_code");
+      expect(error.message).toContain("example denial reason");
+      expect(error.message).not.toContain("TOKEN");
+    });
+  });
+
   test("falls back to bounded conn.identity when no access token is available", async () => {
     const mod = await import("../sf-conn/connection.ts");
     const conn = {
