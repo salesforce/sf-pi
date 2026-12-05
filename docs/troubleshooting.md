@@ -255,6 +255,12 @@ Jump to an extension's Troubleshooting section to see the full fix. This index i
 - Installation appears slow
 - `.agent` diagnostics are absent
 
+**[SF Session Insights](./extensions/sf-session-insights.md#troubleshooting)**
+
+- Why is the nested total smaller than I expect
+- Why does a tool I used not appear
+- Why is there no Month line
+
 **[SF Data Explorer](./extensions/sf-data-explorer.md#troubleshooting)**
 
 - The transport cannot be initialized
