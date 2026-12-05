@@ -212,11 +212,44 @@ export class OrgIdentityAbortedError extends Error {
 export class OrgIdentityHttpError extends Error {
   readonly status: number;
 
-  constructor(status: number) {
-    super(`userinfo request failed with HTTP ${status}.`);
+  constructor(status: number, detail?: string) {
+    super(`userinfo request failed with HTTP ${status}${detail ? ` (${detail})` : ""}.`);
     this.name = "OrgIdentityHttpError";
     this.status = status;
   }
+}
+
+const MAX_IDENTITY_DETAIL_CHARS = 160;
+
+/**
+ * Bounded, public-safe reason from a failed identity response: the OAuth
+ * `error` / `error_description` fields or the WWW-Authenticate header. The
+ * access token is never echoed, so callers can surface this text as-is.
+ */
+async function identityFailureDetail(resp: Response, accessToken: string): Promise<string> {
+  const parts: string[] = [];
+  try {
+    const body = (await resp.json()) as unknown;
+    const first = Array.isArray(body) ? body[0] : body;
+    if (first && typeof first === "object") {
+      const record = first as Record<string, unknown>;
+      for (const key of ["error", "error_description", "errorCode", "message"]) {
+        if (typeof record[key] === "string" && record[key]) parts.push(record[key] as string);
+      }
+    }
+  } catch {
+    // Empty or non-JSON bodies are common; the header below may still explain.
+  }
+  const challenge = resp.headers.get("www-authenticate");
+  if (parts.length === 0 && challenge) parts.push(challenge);
+  const detail = [...new Set(parts)]
+    .join(": ")
+    .replaceAll(accessToken, "[redacted]")
+    .replace(/\s+/gu, " ")
+    .trim();
+  return detail.length > MAX_IDENTITY_DETAIL_CHARS
+    ? `${detail.slice(0, MAX_IDENTITY_DETAIL_CHARS - 1)}…`
+    : detail;
 }
 
 async function boundedOrgIdentity<T>(
@@ -273,8 +306,21 @@ async function fetchOrgIdentity(
       headers: { Authorization: `Bearer ${accessToken}` },
       signal: controller.signal,
     });
-    if (!resp.ok) throw new OrgIdentityHttpError(resp.status);
-    return (await resp.json()) as { user_id?: string; organization_id?: string };
+    if (resp.ok) return (await resp.json()) as { user_id?: string; organization_id?: string };
+    const detail = await identityFailureDetail(resp, accessToken);
+    if (resp.status === 403) {
+      // Some orgs deny the OpenID userinfo endpoint while the REST API stays
+      // usable with the same token. The REST root advertises the documented
+      // identity URL (`.../id/<orgId>/<userId>`), so read the ids from there.
+      const fallback = await identityFromRestRoot(conn, accessToken, fetchImpl, controller.signal);
+      if (fallback.ok === true) return fallback.identity;
+      // userinfo can answer an expired token with 403 instead of 401; the REST
+      // API then reports 401. Surface 401 so the caller's single auth refresh
+      // and retry runs, exactly as for a 401 from userinfo itself.
+      if (fallback.status === 401) throw new OrgIdentityHttpError(401, detail);
+      throw new OrgIdentityHttpError(403, [detail, fallback.reason].filter(Boolean).join("; "));
+    }
+    throw new OrgIdentityHttpError(resp.status, detail);
   } catch (err) {
     if (opts.signal?.aborted) throw new OrgIdentityAbortedError();
     if (timedOut) throw new OrgIdentityTimeoutError(timeoutMs);
@@ -283,6 +329,51 @@ async function fetchOrgIdentity(
     clearTimeout(timer);
     opts.signal?.removeEventListener("abort", abortFromCaller);
   }
+}
+
+const IDENTITY_URL_IDS =
+  /\/id\/(00D[0-9A-Za-z]{12}(?:[0-9A-Za-z]{3})?)\/(005[0-9A-Za-z]{12}(?:[0-9A-Za-z]{3})?)\/?$/u;
+
+/** Same org when the 15-character case-sensitive prefixes agree. */
+function sameSalesforceId(a: string, b: string): boolean {
+  return a.slice(0, 15) === b.slice(0, 15);
+}
+
+/**
+ * Identity fallback for a 403 from userinfo. It uses only the REST API the
+ * token already reaches and accepts the result only when the org id matches the
+ * org id stored at login, so it can never resolve a different org or user.
+ */
+async function identityFromRestRoot(
+  conn: Connection,
+  accessToken: string,
+  fetchImpl: typeof fetch,
+  signal: AbortSignal,
+): Promise<
+  | { ok: true; identity: { user_id: string; organization_id: string } }
+  | { ok: false; reason: string; status?: number }
+> {
+  const storedOrgId = (conn.getAuthInfoFields?.() as { orgId?: string } | undefined)?.orgId;
+  if (!storedOrgId) return { ok: false, reason: "no stored org id to verify a fallback" };
+  const version = conn.getApiVersion?.();
+  if (!version) return { ok: false, reason: "no API version for the REST fallback" };
+
+  const resp = await fetchImpl(`${conn.instanceUrl}/services/data/v${version}/`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${accessToken}` },
+    signal,
+  });
+  if (!resp.ok) {
+    return { ok: false, reason: `REST fallback returned HTTP ${resp.status}`, status: resp.status };
+  }
+  const root = (await resp.json().catch(() => undefined)) as { identity?: unknown } | undefined;
+  const match = typeof root?.identity === "string" ? IDENTITY_URL_IDS.exec(root.identity) : null;
+  if (!match) return { ok: false, reason: "REST fallback returned no identity URL" };
+  const [, organizationId, userId] = match;
+  if (!sameSalesforceId(organizationId, storedOrgId)) {
+    return { ok: false, reason: "REST fallback identity does not match the authenticated org" };
+  }
+  return { ok: true, identity: { user_id: userId, organization_id: organizationId } };
 }
 
 /**
