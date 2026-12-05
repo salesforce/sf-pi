@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.367.4](https://github.com/salesforce/sf-pi/compare/v0.367.3...v0.367.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* **sf-conn:** resolve identity when an org denies userinfo ([#1000](https://github.com/salesforce/sf-pi/issues/1000)) ([abddb1b](https://github.com/salesforce/sf-pi/commit/abddb1ba47cb1548292b0674a6a10106b05772dd))
+
 ## [0.367.3](https://github.com/salesforce/sf-pi/compare/v0.367.2...v0.367.3) (2026-12-04)
 
 
