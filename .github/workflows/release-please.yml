@@ -28,7 +28,7 @@ jobs:
     steps:
       - name: Run release-please
         id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         with:
           # Config files are under .github/
           config-file: .github/release-please-config.json
@@ -70,7 +70,7 @@ jobs:
 
       - name: Set up Node.js
         if: steps.findpr.outputs.branch != ''
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           # Intentionally no `cache: npm` here. release-please runs
