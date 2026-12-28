@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.368.4](https://github.com/salesforce/sf-pi/compare/v0.368.3...v0.368.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump typescript-eslint ([#1021](https://github.com/salesforce/sf-pi/issues/1021)) ([100b28b](https://github.com/salesforce/sf-pi/commit/100b28b8dd218fb17e91bfbaf8b308fc9330c44a))
+
 ## [0.368.3](https://github.com/salesforce/sf-pi/compare/v0.368.2...v0.368.3) (2026-12-28)
 
 
