@@ -8,7 +8,7 @@ Pi + SALESFORCE wordmark and cache-first readiness information.
 The default header summarizes the active model, optional gateway usage,
 dedicated compaction readiness, Salesforce CLI and API context, Apex/LWC/Agent
 Script LSP readiness, Node runtime, Herdr, Browser, Code Analyzer, fonts, local
-review tools, SF Pi package freshness, privacy posture, announcements,
+review tools, SF Pi package freshness, announcements,
 recommended packages, skill sources, and recent sessions. Pi owns Pi Runtime
 release checks and update guidance. Slack stays hidden until configured. SF Docs
 appears when the extension is enabled and reports connected, setup needed, or

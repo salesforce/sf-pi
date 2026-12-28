@@ -43,18 +43,16 @@ export function getSfLspLanguageForFile(filePath: string): SupportedLanguage | n
  * Normalize a tool path into an absolute filesystem path.
  *
  * Handles:
- * - Pi's `@` prefix on repo-relative paths
+ * - A leading `@` as part of the path, as in Pi's file tools
  * - Relative paths resolved against cwd
  * - Already-absolute paths
  */
 export function resolveToolPath(inputPath: string, cwd: string): string {
-  const cleaned = inputPath.startsWith("@") ? inputPath.slice(1) : inputPath;
-
-  if (path.isAbsolute(cleaned)) {
-    return path.resolve(cleaned);
+  if (path.isAbsolute(inputPath)) {
+    return path.resolve(inputPath);
   }
 
-  return path.resolve(cwd, cleaned);
+  return path.resolve(cwd, inputPath);
 }
 
 /**

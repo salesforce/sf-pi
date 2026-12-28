@@ -71,7 +71,7 @@
     "entry": "extensions/sf-agentscript/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 37988
+    "srcLoc": 37986
   },
   {
     "id": "sf-apex",
@@ -120,7 +120,7 @@
     "entry": "extensions/sf-apex/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 4706
+    "srcLoc": 4705
   },
   {
     "id": "sf-brain",
@@ -700,7 +700,7 @@
     "entry": "extensions/sf-flow/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 10585
+    "srcLoc": 10584
   },
   {
     "id": "sf-guardrail",
@@ -757,7 +757,7 @@
     "entry": "extensions/sf-guardrail/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 7122
+    "srcLoc": 7124
   },
   {
     "id": "sf-herdr",
@@ -973,7 +973,7 @@
     "entry": "extensions/sf-lsp/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 4209
+    "srcLoc": 4208
   },
   {
     "id": "sf-lwc",
@@ -1183,7 +1183,7 @@
     "entry": "extensions/sf-pi-manager/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 4961
+    "srcLoc": 4793
   },
   {
     "id": "sf-planreview",
@@ -1543,6 +1543,6 @@
     "entry": "extensions/sf-welcome/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 6462
+    "srcLoc": 6407
   }
 ]

@@ -65,9 +65,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - pi-version: "1.5.1"
+          - pi-version: "1.11.0"
             experimental: false
-          - pi-version: "1.6.0"
+          - pi-version: "1.12.0"
             experimental: false
           - pi-version: "latest"
             experimental: true
@@ -114,3 +114,42 @@ jobs:
 
       - name: Run tests against Pi ${{ matrix.pi-version }}
         run: npm test
+
+  report-pi-latest:
+    # The `latest` lane is non-blocking, so its failure leaves the run green.
+    # This job runs no project code and only reads the lane's conclusion, so it
+    # alone holds the issue-write token.
+    name: Report Pi latest canary
+    needs: pi-window-compat
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      issues: write
+
+    steps:
+      - name: Open or update the canary issue when Pi latest fails
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          conclusion=$(gh api --paginate \
+            "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name == "Pi latest compatibility") | .conclusion')
+          echo "Pi latest compatibility: ${conclusion:-missing}"
+          case "$conclusion" in
+            failure | timed_out) ;;
+            *) exit 0 ;;
+          esac
+
+          title="Nightly: Pi latest compatibility is failing"
+          body="The non-blocking \`Pi latest compatibility\` lane concluded \`$conclusion\` in $RUN_URL."
+          number=$(gh issue list --state open --search "in:title $title" --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

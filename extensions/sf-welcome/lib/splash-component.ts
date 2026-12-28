@@ -1149,16 +1149,6 @@ function buildLeftColumn(
     lines.push(`   ${MUTED(`→ ${truncated}`)}`);
   }
 
-  // Privacy / telemetry posture. sf-pi opts users out of pi's anonymous
-  // install/update ping by default. The row is always rendered so the
-  // posture is auditable at a glance — colored green for off, dim gray
-  // for on (informational, not a warning).
-  if (data.privacy) {
-    lines.push(
-      formatGlyphInfoRow("privacy", mode, "Privacy", formatPrivacyStatusValue(data.privacy)),
-    );
-  }
-
   lines.push(
     formatGlyphInfoRow("autoUpdate", mode, "Auto Update", formatAutoUpdateStatusValue(data, mode)),
   );
@@ -1205,23 +1195,6 @@ function buildLeftColumn(
   lines.push("");
 
   return lines;
-}
-
-function formatPrivacyStatusValue(privacy: NonNullable<SplashData["privacy"]>): string {
-  const sourceLabel =
-    privacy.source === "sf-pi-default"
-      ? "sf-pi default"
-      : privacy.source === "user-override"
-        ? "user override"
-        : "unset";
-  // Lead with a ✓ glyph so this row aligns visually with the Slack /
-  // LLM Gateway / SF CLI rows above it. Color carries the semantics:
-  // green when telemetry is off (privacy-preserving), muted when on
-  // (informational, not a warning — see comment at call site).
-  if (privacy.telemetryEnabled) {
-    return `${MUTED("✓")} ${MUTED("telemetry on")} ${MUTED(`(${sourceLabel})`)}`;
-  }
-  return `${SF_GREEN("✓")} ${SF_GREEN("telemetry off")} ${MUTED(`(${sourceLabel})`)}`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

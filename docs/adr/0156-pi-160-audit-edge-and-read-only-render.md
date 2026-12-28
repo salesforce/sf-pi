@@ -1,8 +1,9 @@
 ---
 id: "0156"
-status: accepted
+status: superseded
 date: 2026-11-21
 supersedes: ["0155"]
+supersededBy: ["0158"]
 ---
 
 # Pi 1.6.0 audit edge and read-only component render

@@ -76,6 +76,8 @@ export async function confirmDecision(
     const picked = await ctx.ui.select(header, choices, {
       timeout: options.timeoutMs,
       signal: options.signal,
+      // Terminals with program status show this as an approval, not a question.
+      blockedKind: "permission",
     });
 
     if (picked === ALLOW_ONCE_LABEL) return { outcome: "allow_once" };

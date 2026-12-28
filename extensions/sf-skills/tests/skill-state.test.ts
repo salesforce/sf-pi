@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildSessionContext,
@@ -123,6 +124,24 @@ describe("sf-skills skill state", () => {
 
     expect(state.live.map((skill) => skill.name)).toEqual(["sf-testing"]);
     expect(state.live[0]?.evidence).toContain("read");
+  });
+
+  it("matches a read path with a leading @ literally, as Pi's read tool does", () => {
+    // Pi reports resolved skill paths; on Windows those carry a drive letter.
+    const skillFile = path.resolve(CWD, "@vendor/skills/apex/SKILL.md");
+    const commands = [skillCommand("vendor-apex", skillFile)];
+    const entries: SessionEntry[] = [
+      messageEntry("1", null, assistantToolCall("@vendor/skills/apex/SKILL.md")),
+    ];
+
+    const state = buildSkillsHudState({
+      branchEntries: entries,
+      sessionContext: buildSessionContext(entries),
+      commands,
+      cwd: CWD,
+    });
+
+    expect(state.live.map((skill) => skill.name)).toEqual(["vendor-apex"]);
   });
 
   it("falls back to the SKILL.md directory name when skill commands are unavailable", () => {

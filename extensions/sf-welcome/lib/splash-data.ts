@@ -35,7 +35,6 @@ import { readCachedNodeCertStatus } from "./node-cert-cache.ts";
 import { detectSfPiReleaseStatus } from "./release-status.ts";
 import { summarizeAvailableSkillSources } from "../../../lib/common/skill-sources/skill-sources.ts";
 import { readCodeAnalyzerReadiness } from "../../../lib/common/code-analyzer-status/store.ts";
-import { getTelemetryState } from "../../../lib/common/privacy/state.ts";
 import { isNodeRuntimeSupported, NODE_RUNTIME_FLOOR } from "../../../lib/common/runtime-floor.ts";
 import {
   readAutoUpdateEnabled,
@@ -66,7 +65,6 @@ import type {
   LoadedCounts,
   NodeRuntimeStatusInfo,
   AutoUpdateStatusInfo,
-  PrivacyStatusSummary,
   SplashData,
 } from "./types.ts";
 
@@ -424,7 +422,6 @@ export function collectInitialSplashData(
       options.doctor ??
       summarizeStartupDoctorNudge(runDoctorDiagnostics({ cwd, runtime: "cached" })) ??
       undefined,
-    privacy: collectPrivacyStatus(),
   };
 }
 
@@ -481,7 +478,6 @@ export function collectSplashData(
     options.doctor ??
     summarizeStartupDoctorNudge(runDoctorDiagnostics({ cwd, runtime: "cached" })) ??
     undefined;
-  const privacy = collectPrivacyStatus();
   const nodeCert = readCachedNodeCertStatus() ?? { kind: "checking" as const, loading: true };
   // Cache-first read: collectCaBundleNudge only inspects pre-persisted
   // state files written by the gateway extension's deferred doctor /
@@ -518,7 +514,6 @@ export function collectSplashData(
     skillSources: summarizeAvailableSkillSources() ?? undefined,
     doctor,
     caBundleNudge,
-    privacy,
     sfCli: undefined,
     lspEnabled,
     lspHealth: getSfLspHealth(),
@@ -573,21 +568,6 @@ export async function refreshAnnouncementsSummary(
   } catch {
     return undefined;
   }
-}
-
-/**
- * Snapshot the live telemetry posture for the splash row.
- *
- * Pure read: combines pi's `enableInstallTelemetry` setting with sf-pi's
- * own assertion record (see lib/common/privacy/state.ts) into a stable
- * shape the splash component can render without touching the FS again.
- */
-export function collectPrivacyStatus(): PrivacyStatusSummary {
-  const state = getTelemetryState();
-  return {
-    telemetryEnabled: state.effectivelyEnabled,
-    source: state.source,
-  };
 }
 
 export function collectNodeRuntimeStatus(version: string = process.version): NodeRuntimeStatusInfo {

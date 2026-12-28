@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
-import { readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { analyzeFlowSource } from "../lib/analyzer.ts";
+import { analyzeFlowSource, resolveFlowFile } from "../lib/analyzer.ts";
 import { buildAuthoringPlan } from "../lib/author.ts";
 
 const fixture = (name: string) =>
@@ -282,5 +283,24 @@ describe("SF Flow local diagnostics", () => {
     expect(result.status).toBe("failed");
     expect(result.findings.some((finding) => finding.rule_id === "xml-syntax")).toBe(true);
     expect(result.coverage.skipped.length).toBeGreaterThan(0);
+  });
+});
+
+describe("resolveFlowFile", () => {
+  it("keeps a leading @ as part of the workspace path, as Pi's file tools do", async () => {
+    const workspace = await mkdtemp(path.join(tmpdir(), "sf-flow-at-path-"));
+    try {
+      await mkdir(path.join(workspace, "@team"));
+      await writeFile(
+        path.join(workspace, "@team", "Example.flow-meta.xml"),
+        await fixture("Autolaunched_Example.flow-meta.xml"),
+      );
+
+      const resolved = await resolveFlowFile("@team/Example.flow-meta.xml", workspace);
+
+      expect(resolved.display).toBe(path.join("@team", "Example.flow-meta.xml"));
+    } finally {
+      await rm(workspace, { recursive: true, force: true });
+    }
   });
 });

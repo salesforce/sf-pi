@@ -181,7 +181,6 @@ export const GLYPH_TABLE = {
   hourglass: { emoji: "⏳", ascii: "..." },
   bug: { emoji: "🐛", ascii: "!" },
   pr: { emoji: "🔀", ascii: "><" },
-  privacy: { emoji: "🔒", ascii: "#" },
   pi: { emoji: "π", ascii: "p" },
   // sf-skills row → official Salesforce afv-library install status. The 📚
   // emoji literally matches the repo name ("afv-library"); ASCII fallback is
