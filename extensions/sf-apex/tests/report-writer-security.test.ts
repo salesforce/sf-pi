@@ -3,7 +3,7 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { CoverageReporter, ResultFormat, TestService } from "@salesforce/apex-node";
+import { CoverageReporter, TestService } from "@salesforce/apex-node";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const dirs: string[] = [];
@@ -41,7 +41,7 @@ describe("Apex report writer dependency reachability", () => {
       result as never,
       {
         dirPath: dir,
-        resultFormats: [ResultFormat.json],
+        resultFormats: ["json"],
       },
       true,
     );

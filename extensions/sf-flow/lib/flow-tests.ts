@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /** API-native targeted Flow test discovery, execution, and reporting. */
 
-import { TestLevel, TestService } from "@salesforce/apex-node";
+import { TestService } from "@salesforce/apex-node";
 import type { SalesforceSession } from "../../../lib/common/sf-conn/index.ts";
 import { artifactTimestamp, writeFlowArtifact } from "./artifacts.ts";
 import { buildFlowDigest, row, section, toolResultFromDigest } from "./digest.ts";
@@ -362,7 +362,7 @@ export const defaultFlowTestAdapter: FlowTestAdapter = {
       ?.map((name) => (name.startsWith("FlowTesting.") ? name : `FlowTesting.${name}`))
       .join(",");
     const payload = await service.buildAsyncPayload(
-      TestLevel.RunSpecifiedTests,
+      "RunSpecifiedTests",
       tests,
       flowClassNames,
       undefined,
