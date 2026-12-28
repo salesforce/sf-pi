@@ -293,6 +293,7 @@ describe("discovered catalog", () => {
             id: "example-gpt-model",
             mode: "chat",
             maxInputTokens: 256_000,
+            cost: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 0 },
           },
         },
         {
@@ -310,6 +311,7 @@ describe("discovered catalog", () => {
         mode: "chat",
         maxInputTokens: 256_000,
         maxOutputTokens: 16_000,
+        cost: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 0 },
         supportsReasoning: true,
       },
     });
