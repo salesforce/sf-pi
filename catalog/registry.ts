@@ -340,7 +340,7 @@ export const SF_PI_REGISTRY: readonly SfPiExtension[] = [
   {
     id: "sf-session-insights",
     name: "SF Session Insights",
-    description: "On-demand token report for the current session: composition, per-tool share, and nested usage",
+    description: "On-demand token report for the current session: where tokens went, per-tool share, and nested usage",
     file: "extensions/sf-session-insights/index.ts",
     category: "assistive",
     maturity: "experimental",

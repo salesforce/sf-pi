@@ -5,22 +5,15 @@
  * Built only from numbers, fixed labels, and tool names that passed the
  * display rule in `aggregate.ts`. It never contains a path, an id, a time, or
  * content from the session. Shares are relative to the provider-reported
- * total. Cost is deliberately not shown or estimated.
+ * total. Pi's `/session` already reports token composition, the cache hit
+ * rate, and cost, so this report shows only what it adds: where the tokens
+ * went, by tool, and nested tool-model usage.
  */
 import type { SessionTokenInsights, ToolTokenStat } from "./aggregate.ts";
 
-/** Cached monthly gateway spend: a different scope than the session figures. */
-export interface MonthlySpendView {
-  spend: number;
-  maxBudget: number;
-}
-
 const TITLE = "Session token insights (current branch, local only)";
 
-export function formatSessionTokenInsights(
-  insights: SessionTokenInsights,
-  monthly?: MonthlySpendView | null,
-): string {
+export function formatSessionTokenInsights(insights: SessionTokenInsights): string {
   const lines: string[] = [TITLE];
 
   if (insights.status === "empty") {
@@ -30,29 +23,12 @@ export function formatSessionTokenInsights(
   } else {
     appendSessionLines(lines, insights);
   }
-
-  if (monthly) {
-    lines.push(
-      `Month (gateway, all sessions): ${money(monthly.spend)} of ${money(monthly.maxBudget)} budget (cached; a different scope than the session figures above)`,
-    );
-  }
-  if (insights.status === "ok") lines.push("Cost is not estimated.");
   return lines.join("\n");
 }
 
 function appendSessionLines(lines: string[], insights: SessionTokenInsights): void {
-  const { tokens } = insights;
-  const total = tokens.total;
-  lines.push(
-    `Tokens: ${compact(total)} total — input ${share(tokens.input, total)}, output ${share(tokens.output, total)}, cache read ${share(tokens.cacheRead, total)}, cache write ${share(tokens.cacheWrite, total)}`,
-  );
-
-  const inputSide = tokens.input + tokens.cacheRead + tokens.cacheWrite;
-  if (inputSide > 0) {
-    lines.push(
-      `Cache read: ${share(tokens.cacheRead, inputSide)} of input-side tokens (input + cache read + cache write)`,
-    );
-  }
+  const total = insights.tokens.total;
+  lines.push(`Tokens: ${compact(total)} total (composition, cache, and cost: /session)`);
 
   lines.push(
     `Where it went (share of total): tool-attributed ${share(insights.attributedTokens, total)}, unattributed ${share(insights.unattributedTokens, total)}, session overhead ${share(insights.overheadTokens, total)}`,
@@ -93,8 +69,4 @@ function compact(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
   return String(value);
-}
-
-function money(value: number): string {
-  return `$${(Number.isFinite(value) ? value : 0).toFixed(2)}`;
 }

@@ -29,20 +29,11 @@ describe("formatSessionTokenInsights", () => {
     expect(text).toContain("No usage recorded yet.");
   });
 
-  it("shows the composition as shares of the provider-reported total", () => {
+  it("shows the provider-reported total and leaves composition and cost to /session", () => {
     const text = formatSessionTokenInsights(summarizeSessionTokens(sampleBranch()));
     // total = 1000 + 100 + 100 = 1200
-    expect(text).toContain("Tokens: 1.2K total");
-    expect(text).toContain("input 16.7%");
-    expect(text).toContain("output 12.5%");
-    expect(text).toContain("cache read 66.7%");
-    expect(text).toContain("cache write 4.2%");
-  });
-
-  it("shows the cache-read ratio of input-side tokens", () => {
-    const text = formatSessionTokenInsights(summarizeSessionTokens(sampleBranch()));
-    // 800 / (200 input + 800 cacheRead + 50 cacheWrite)
-    expect(text).toContain("Cache read: 76.2% of input-side tokens");
+    expect(text).toContain("Tokens: 1.2K total (composition, cache, and cost: /session)");
+    expect(text).not.toMatch(/cache read|cache write|input \d/i);
   });
 
   it("shows where the tokens went, and the tool table with its caveat", () => {
@@ -79,12 +70,12 @@ describe("formatSessionTokenInsights", () => {
     expect(dirty).toContain("Skipped: 1 usage record");
   });
 
-  it("never shows cost and states that cost is not estimated", () => {
+  it("never shows cost", () => {
     const text = formatSessionTokenInsights(
       summarizeSessionTokens([assistant(usage({ input: 10, cost: 12.5 }))]),
     );
     expect(text).not.toContain("12.5");
-    expect(text).toContain("Cost is not estimated");
+    expect(text).not.toContain("$");
   });
 
   it("lists other and unrecognized tools as separate rows", () => {
@@ -105,34 +96,9 @@ describe("formatSessionTokenInsights", () => {
     expect(text).not.toContain("made_up");
   });
 
-  it("adds the monthly spend as a separate, labelled scope", () => {
-    const text = formatSessionTokenInsights(summarizeSessionTokens(sampleBranch()), {
-      spend: 12.345,
-      maxBudget: 100,
-    });
-    expect(text).toContain("Month (gateway, all sessions): $12.35 of $100.00 budget");
-    expect(text).toContain("different scope");
-  });
-
-  it("does not relate monthly spend to session tokens", () => {
-    const text = formatSessionTokenInsights(summarizeSessionTokens(sampleBranch()), {
-      spend: 12,
-      maxBudget: 100,
-    });
-    expect(text).not.toMatch(/per token|per session|this session cost/i);
-  });
-
-  it("omits the month line without a spend figure", () => {
-    const text = formatSessionTokenInsights(summarizeSessionTokens(sampleBranch()), null);
-    expect(text).not.toContain("Month");
-  });
-
   it("never prints undefined or NaN", () => {
     for (const branch of [[], [userMessage()], sampleBranch()]) {
-      const text = formatSessionTokenInsights(summarizeSessionTokens(branch), {
-        spend: 1,
-        maxBudget: 0,
-      });
+      const text = formatSessionTokenInsights(summarizeSessionTokens(branch));
       expect(text).not.toMatch(/undefined|NaN|Infinity/);
     }
   });

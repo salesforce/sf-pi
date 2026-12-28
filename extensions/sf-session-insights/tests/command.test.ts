@@ -218,25 +218,12 @@ describe("/sf-session-insights", () => {
     expect(text).not.toContain("fc_");
   });
 
-  it("shows the monthly spend only when the shared store has a clean value", async () => {
+  it("leaves the monthly spend to SF DevBar and SF Welcome", async () => {
     publishMonthly(monthly());
-    await run("", fakeCtx());
-    expect(String(info.mock.calls[0]?.[0])).toContain(
-      "Month (gateway, all sessions): $12.34 of $100.00 budget",
-    );
-  });
-
-  it("omits the monthly spend without a gateway value", async () => {
-    await run("", fakeCtx());
-    expect(String(info.mock.calls[0]?.[0])).not.toContain("Month");
-  });
-
-  it("omits the monthly spend when the cached value carries an error", async () => {
-    publishMonthly(monthly({ error: "upstream failure" }));
     await run("", fakeCtx());
     const text = String(info.mock.calls[0]?.[0]);
     expect(text).not.toContain("Month");
-    expect(text).not.toContain("upstream failure");
+    expect(text).not.toContain("$");
   });
 
   it("makes no network request", async () => {
@@ -276,6 +263,7 @@ describe("sf-session-insights source boundaries", () => {
     /\bsetInterval\s*\(/,
     /\bsetTimeout\s*\(/,
     /refreshMonthlyUsage/,
+    /monthly-usage\/store/,
     /\bpi\.on\s*\(/,
     /\bregisterTool\s*\(/,
     /\bappendEntry\s*\(/,

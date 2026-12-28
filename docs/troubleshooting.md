@@ -259,7 +259,7 @@ Jump to an extension's Troubleshooting section to see the full fix. This index i
 
 - Why is the nested total smaller than I expect
 - Why does a tool I used not appear
-- Why is there no Month line
+- Where are input, output, cache, and cost
 
 **[SF Data Explorer](./extensions/sf-data-explorer.md#troubleshooting)**
 

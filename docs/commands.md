@@ -197,7 +197,7 @@ _Real-time Salesforce LSP diagnostics on write/edit with a working indicator, tr
 
 ### [SF Session Insights](./extensions/sf-session-insights)
 
-_On-demand token report for the current session: composition, per-tool share, and nested usage_
+_On-demand token report for the current session: where tokens went, per-tool share, and nested usage_
 
 - Default: **on**
 - Commands: `/sf-session-insights`
