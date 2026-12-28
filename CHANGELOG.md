@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.369.0](https://github.com/salesforce/sf-pi/compare/v0.368.6...v0.369.0) (2026-12-28)
+
+
+### Features
+
+* **sf-session-insights:** add on-demand session token report ([#989](https://github.com/salesforce/sf-pi/issues/989)) ([852f35d](https://github.com/salesforce/sf-pi/commit/852f35d6378af9ebd2d114bff4528c8d566bf50a)), refs [#986](https://github.com/salesforce/sf-pi/issues/986)
+
 ## [0.368.6](https://github.com/salesforce/sf-pi/compare/v0.368.5...v0.368.6) (2026-12-28)
 
 
