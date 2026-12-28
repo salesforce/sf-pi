@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.368.0](https://github.com/salesforce/sf-pi/compare/v0.367.4...v0.368.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **runtime:** SF Pi now requires Pi >=1.11.0 <2.0.0. On older Pi runtimes every SF Pi extension is skipped with repair guidance from `/sf-pi doctor runtime`. Paths with a leading @ now resolve literally.
+
+### Features
+
+* **runtime:** require Pi 1.11.0 and audit Pi 1.12.0 ([#1012](https://github.com/salesforce/sf-pi/issues/1012)) ([9940d58](https://github.com/salesforce/sf-pi/commit/9940d58e57b0638061f9e2b4aad181413242cf8d))
+
 ## [0.367.4](https://github.com/salesforce/sf-pi/compare/v0.367.3...v0.367.4) (2026-12-05)
 
 
