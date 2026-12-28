@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.369.1](https://github.com/salesforce/sf-pi/compare/v0.369.0...v0.369.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** adopt @salesforce/apex-node 10 ([#1030](https://github.com/salesforce/sf-pi/issues/1030)) ([cde0842](https://github.com/salesforce/sf-pi/commit/cde0842abbd913176d913021611217e352925aee))
+
 ## [0.369.0](https://github.com/salesforce/sf-pi/compare/v0.368.6...v0.369.0) (2026-12-28)
 
 
