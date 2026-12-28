@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.368.2](https://github.com/salesforce/sf-pi/compare/v0.368.1...v0.368.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** refresh dependencies and group the Agent Script toolchain ([#1017](https://github.com/salesforce/sf-pi/issues/1017)) ([fe1cc47](https://github.com/salesforce/sf-pi/commit/fe1cc47c9686aa3d026e5fc47fcf81c8202f9b2a))
+
 ## [0.368.1](https://github.com/salesforce/sf-pi/compare/v0.368.0...v0.368.1) (2026-12-28)
 
 
