@@ -28,6 +28,7 @@ export const extensionSidebarItems = [
   { text: "SF MCP", link: "/extensions/sf-mcp" },
   { text: "SF Ohana Spinner", link: "/extensions/sf-ohana-spinner" },
   { text: "SF Pi Manager", link: "/extensions/sf-pi-manager" },
+  { text: "SF Session Insights", link: "/extensions/sf-session-insights" },
   { text: "SF Skills", link: "/extensions/sf-skills" },
   { text: "SF Welcome", link: "/extensions/sf-welcome" },
 ];
