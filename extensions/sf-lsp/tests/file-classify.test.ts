@@ -90,9 +90,9 @@ describe("resolveToolPath", () => {
     expect(result).toBe(path.resolve("/home/user/project/classes/MyClass.cls"));
   });
 
-  it("strips @ prefix before resolving", () => {
+  it("keeps a leading @ as part of the path, as Pi's file tools do", () => {
     const result = resolveToolPath("@force-app/main/MyClass.cls", "/home/user/project");
-    expect(result).toBe(path.resolve("/home/user/project/force-app/main/MyClass.cls"));
+    expect(result).toBe(path.resolve("/home/user/project/@force-app/main/MyClass.cls"));
   });
 
   it("preserves absolute paths", () => {
@@ -100,9 +100,9 @@ describe("resolveToolPath", () => {
     expect(result).toBe(path.resolve("/absolute/path/MyClass.cls"));
   });
 
-  it("strips @ from absolute paths", () => {
+  it("treats an @-prefixed absolute-looking path as workspace-relative", () => {
     const result = resolveToolPath("@/absolute/path/MyClass.cls", "/home/user/project");
-    expect(result).toBe(path.resolve("/absolute/path/MyClass.cls"));
+    expect(result).toBe(path.resolve("/home/user/project/@/absolute/path/MyClass.cls"));
   });
 });
 

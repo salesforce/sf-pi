@@ -71,7 +71,7 @@
     "entry": "extensions/sf-agentscript/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 37988
+    "srcLoc": 37986
   },
   {
     "id": "sf-apex",
@@ -120,7 +120,7 @@
     "entry": "extensions/sf-apex/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 4706
+    "srcLoc": 4705
   },
   {
     "id": "sf-brain",
@@ -700,7 +700,7 @@
     "entry": "extensions/sf-flow/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 10585
+    "srcLoc": 10584
   },
   {
     "id": "sf-guardrail",
@@ -973,7 +973,7 @@
     "entry": "extensions/sf-lsp/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 4209
+    "srcLoc": 4208
   },
   {
     "id": "sf-lwc",

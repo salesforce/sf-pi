@@ -21,7 +21,7 @@ export function isAgentScriptFile(filePath: string): boolean {
  * Normalize a tool-supplied path into an absolute filesystem path.
  *
  * Behavior:
- *  - Pi's `@` prefix is stripped and the result is anchored to `cwd`.
+ *  - A leading `@` is part of the path, as in Pi's file tools.
  *  - Relative paths are resolved against `cwd`. The final path MUST stay
  *    inside `cwd`; `..` traversal that escapes the workspace is rejected.
  *  - Absolute paths are trusted (the caller explicitly typed an absolute
@@ -56,21 +56,18 @@ function isInside(child: string, parent: string): boolean {
 }
 
 export function resolveToolPath(inputPath: string, cwd: string): string {
-  const isAtPrefixed = inputPath.startsWith("@");
-  const cleaned = isAtPrefixed ? inputPath.slice(1) : inputPath;
-
-  if (path.isAbsolute(cleaned)) {
-    if (containsTraversal(cleaned)) {
+  if (path.isAbsolute(inputPath)) {
+    if (containsTraversal(inputPath)) {
       throw new PathEscapeError(
         `Path contains '..' traversal segments: ${inputPath}`,
         inputPath,
-        cleaned,
+        inputPath,
       );
     }
-    return path.resolve(cleaned);
+    return path.resolve(inputPath);
   }
 
-  const resolved = path.resolve(cwd, cleaned);
+  const resolved = path.resolve(cwd, inputPath);
   if (!isInside(resolved, cwd)) {
     throw new PathEscapeError(
       `Relative path escapes the workspace: ${inputPath} -> ${resolved}. ` +

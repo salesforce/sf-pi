@@ -33,13 +33,15 @@ describe("resolveToolPath workspace containment", () => {
     expect(() => resolveToolPath("/tmp/../etc/hosts.agent", WORKSPACE)).toThrow(PathEscapeError);
   });
 
-  test("`@`-prefixed relative path is anchored to workspace", () => {
+  test("`@`-prefixed relative path keeps the `@` and is anchored to workspace", () => {
     const out = resolveToolPath("@bundles/A.agent", WORKSPACE);
-    expect(out).toBe(path.join(WORKSPACE, "bundles/A.agent"));
+    expect(out).toBe(path.join(WORKSPACE, "@bundles/A.agent"));
   });
 
   test("`@`-prefixed escape path is still rejected", () => {
-    expect(() => resolveToolPath("@../../etc/hosts.agent", WORKSPACE)).toThrow(PathEscapeError);
+    expect(() => resolveToolPath("@bundles/../../../etc/hosts.agent", WORKSPACE)).toThrow(
+      PathEscapeError,
+    );
   });
 });
 

@@ -95,8 +95,7 @@ export function isApexFile(filePath: string): boolean {
 
 export function resolveToolPath(inputPath: string | undefined, cwd: string): string | undefined {
   if (!inputPath || inputPath.trim() === "") return undefined;
-  const cleaned = inputPath.startsWith("@") ? inputPath.slice(1) : inputPath;
-  return path.isAbsolute(cleaned) ? path.resolve(cleaned) : path.resolve(cwd, cleaned);
+  return path.isAbsolute(inputPath) ? path.resolve(inputPath) : path.resolve(cwd, inputPath);
 }
 
 function buildApexDiagnosticsDigest(
