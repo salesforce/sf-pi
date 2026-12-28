@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.368.3](https://github.com/salesforce/sf-pi/compare/v0.368.2...v0.368.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **sf-pi-manager:** share doctor registry across extension module copies ([#991](https://github.com/salesforce/sf-pi/issues/991)) ([c212fc4](https://github.com/salesforce/sf-pi/commit/c212fc4a4dada86d22159c7261f968c5a77a3780)), refs [#990](https://github.com/salesforce/sf-pi/issues/990)
+
 ## [0.368.2](https://github.com/salesforce/sf-pi/compare/v0.368.1...v0.368.2) (2026-12-28)
 
 
