@@ -1339,7 +1339,7 @@
     "entry": "extensions/sf-slack/index.ts",
     "hasReadme": true,
     "hasTests": true,
-    "srcLoc": 12850
+    "srcLoc": 12854
   },
   {
     "id": "sf-soql",

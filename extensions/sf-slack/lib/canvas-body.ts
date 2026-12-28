@@ -56,12 +56,16 @@ function decodeEntities(text: string): string {
 }
 
 /**
- * Drop every tag, including one left unterminated at the end. Slack escapes a
- * literal `<` as `&lt;`, and entities are decoded only after this, so a raw `<`
- * here always starts markup.
+ * Drop every tag, including one left unterminated at the end, so no `<`
+ * survives. Each `<` starts a tag that runs to the next `>`. Slack escapes a
+ * literal `<` as `&lt;`, and entities are decoded only after this, so a raw
+ * `<` here always starts markup.
  */
 function stripTags(html: string): string {
-  return html.replace(/<[^>]*>?/g, "");
+  return html
+    .split("<")
+    .map((part, index) => (index === 0 ? part : part.slice(part.indexOf(">") + 1 || part.length)))
+    .join("");
 }
 
 /**
