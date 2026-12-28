@@ -180,7 +180,7 @@
     "@salesforce/core": "^9.8.3",
     "@salesforce/kit": "^4.0.12",
     "@salesforce/soql-common": "^2.0.0",
-    "@salesforce/source-deploy-retrieve": "^13.18.0",
+    "@salesforce/source-deploy-retrieve": "^13.20.0",
     "@sf-agentscript/agentforce": "2.20.2",
     "@sf-agentscript/language": "3.20.2",
     "@sf-agentscript/lsp": "2.12.4",
