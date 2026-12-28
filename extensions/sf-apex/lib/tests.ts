@@ -3,7 +3,7 @@
 
 import type { ApexConnection as Connection } from "./api.ts";
 import { Duration } from "@salesforce/kit";
-import { ResultFormat, TestLevel, TestService } from "@salesforce/apex-node";
+import { TestService, type ResultFormat } from "@salesforce/apex-node";
 import { apiVersion, toolingQuery } from "./api.ts";
 import { apexArtifactDir, artifactTimestamp, writeApexArtifact } from "./artifacts.ts";
 import { buildApexDigest, formatMs, plural } from "./digest.ts";
@@ -154,7 +154,7 @@ async function buildApexNodePayload(
   const skipCodeCoverage = !includeCoverage;
   if (suiteNames.length > 0) {
     return (await service.buildAsyncPayload(
-      TestLevel.RunSpecifiedTests,
+      "RunSpecifiedTests",
       undefined,
       undefined,
       suiteNames.join(","),
@@ -165,12 +165,12 @@ async function buildApexNodePayload(
   if (tests.length > 0 && classNames.length > 0) {
     return {
       tests: await buildApexTestPayloadItems(conn, tests, classNames),
-      testLevel: TestLevel.RunSpecifiedTests,
+      testLevel: "RunSpecifiedTests",
       skipCodeCoverage,
     };
   }
   return (await service.buildAsyncPayload(
-    TestLevel.RunSpecifiedTests,
+    "RunSpecifiedTests",
     tests.length ? tests.join(",") : undefined,
     classNames.length ? classNames.join(",") : undefined,
     undefined,
@@ -305,11 +305,11 @@ async function writeReporterArtifacts(
 
 export function normalizeReportFormats(formats: string[] | undefined): ResultFormat[] {
   const allowed = new Map<string, ResultFormat>([
-    ["markdown", ResultFormat.markdown],
-    ["junit", ResultFormat.junit],
-    ["tap", ResultFormat.tap],
-    ["text", ResultFormat.text],
-    ["json", ResultFormat.json],
+    ["markdown", "markdown"],
+    ["junit", "junit"],
+    ["tap", "tap"],
+    ["text", "text"],
+    ["json", "json"],
   ]);
   return [
     ...new Set((formats ?? []).map((format) => allowed.get(format)).filter(Boolean)),
