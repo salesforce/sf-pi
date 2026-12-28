@@ -177,7 +177,7 @@
     "@lwc/compiler": "^9.7.2",
     "@lwc/template-compiler": "^9.7.2",
     "@salesforce-ux/design-system": "2.264.3",
-    "@salesforce/apex-node": "^9.1.25",
+    "@salesforce/apex-node": "^10.1.0",
     "@salesforce/core": "^9.8.3",
     "@salesforce/kit": "^4.0.12",
     "@salesforce/soql-common": "^2.0.0",
