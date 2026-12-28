@@ -21,7 +21,10 @@
  *   manager will simply tag the result as `timeout` if it returns late.
  *
  * The registry is process-scoped; tests and reloads use the unregister
- * function returned by `registerExtensionDoctor` to clean up.
+ * function returned by `registerExtensionDoctor` to clean up. Its backing
+ * Map lives on globalThis because Pi's jiti loader (moduleCache: false) gives
+ * each extension entry its own copy of this module; a module-level Map would
+ * leave sf-pi-manager reading an empty registry.
  */
 
 export type DoctorCheckSeverity = "ok" | "info" | "warn" | "error";
@@ -59,7 +62,20 @@ interface RegisteredDoctor {
   provider: ExtensionDoctorProvider;
 }
 
-const registry = new Map<string, RegisteredDoctor>();
+const GLOBAL_SLOT = "__sfPiDoctorRegistry" as const;
+
+function getRegistry(): Map<string, RegisteredDoctor> {
+  const globalObj = globalThis as unknown as Record<
+    string,
+    Map<string, RegisteredDoctor> | undefined
+  >;
+  let registry = globalObj[GLOBAL_SLOT];
+  if (!registry) {
+    registry = new Map<string, RegisteredDoctor>();
+    globalObj[GLOBAL_SLOT] = registry;
+  }
+  return registry;
+}
 
 /**
  * Register a doctor provider for an extension. Returns an unregister
@@ -73,11 +89,11 @@ export function registerExtensionDoctor(
   extensionId: string,
   provider: ExtensionDoctorProvider,
 ): () => void {
-  registry.set(extensionId, { extensionId, provider });
+  getRegistry().set(extensionId, { extensionId, provider });
   return () => {
-    const current = registry.get(extensionId);
+    const current = getRegistry().get(extensionId);
     if (current && current.provider === provider) {
-      registry.delete(extensionId);
+      getRegistry().delete(extensionId);
     }
   };
 }
@@ -86,14 +102,14 @@ export function registerExtensionDoctor(
  * Snapshot of registered doctors. Sorted by extensionId for stable output.
  */
 export function getRegisteredDoctors(): RegisteredDoctor[] {
-  return [...registry.values()].sort((a, b) => a.extensionId.localeCompare(b.extensionId));
+  return [...getRegistry().values()].sort((a, b) => a.extensionId.localeCompare(b.extensionId));
 }
 
 /**
  * Process-wide reset for tests. Production code should never call this.
  */
 export function resetExtensionDoctorRegistry(): void {
-  registry.clear();
+  getRegistry().clear();
 }
 
 export interface RunRegisteredDoctorsOptions {

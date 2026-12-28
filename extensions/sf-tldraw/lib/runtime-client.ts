@@ -606,18 +606,19 @@ function inspectRuntimeScreenshotFile(
       throw new Error("outside capture directory");
     }
 
-    // O_NOFOLLOW is undefined on Windows, so openSync would follow a symlink
-    // there. Reject links explicitly first; the fstat identity check below
-    // still guards against a swap between this check and the open.
-    if (lstatSync(requestedPath).isSymbolicLink()) {
-      throw new Error("symbolic link");
-    }
     const noFollow = fsConstants.O_NOFOLLOW ?? 0;
     descriptor = openSync(requestedPath, fsConstants.O_RDONLY | noFollow);
     const opened = fstatSync(descriptor);
+    // O_NOFOLLOW is undefined on Windows, so openSync follows a symlink there.
+    // Check the path only after opening: a symlink, or a file swapped in since
+    // realpath, is not the file the descriptor opened.
+    const requested = lstatSync(requestedPath);
+    if (requested.isSymbolicLink()) throw new Error("symbolic link");
     const current = statSync(source);
     if (
       !opened.isFile() ||
+      requested.dev !== opened.dev ||
+      requested.ino !== opened.ino ||
       opened.dev !== current.dev ||
       opened.ino !== current.ino ||
       opened.size < 4 ||
