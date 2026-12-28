@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.368.5](https://github.com/salesforce/sf-pi/compare/v0.368.4...v0.368.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/source-deploy-retrieve ([#1020](https://github.com/salesforce/sf-pi/issues/1020)) ([8e4b13d](https://github.com/salesforce/sf-pi/commit/8e4b13da83193c27f70c8083cbefc92b78d1dbb6))
+
 ## [0.368.4](https://github.com/salesforce/sf-pi/compare/v0.368.3...v0.368.4) (2026-12-28)
 
 
