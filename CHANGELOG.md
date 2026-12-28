@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.368.6](https://github.com/salesforce/sf-pi/compare/v0.368.5...v0.368.6) (2026-12-28)
+
+
+### Bug Fixes
+
+* **security:** close CodeQL findings in canvas, screenshot, and sweep code ([#1025](https://github.com/salesforce/sf-pi/issues/1025)) ([e9f8787](https://github.com/salesforce/sf-pi/commit/e9f878797de2bef801b660c2bf95bc1991d4499a))
+
 ## [0.368.5](https://github.com/salesforce/sf-pi/compare/v0.368.4...v0.368.5) (2026-12-28)
 
 
