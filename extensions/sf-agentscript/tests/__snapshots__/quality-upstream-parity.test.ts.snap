@@ -1110,63 +1110,8 @@ exports[`quality upstream strict parity > slot-filled variable description 1`] =
   ],
   "metrics": [],
   "strict_parity": false,
-  "upstream": [
-    {
-      "code": "unused-variable",
-      "data": {
-        "removalRange": {
-          "end": {
-            "character": 29,
-            "line": 11,
-          },
-          "start": {
-            "character": 4,
-            "line": 11,
-          },
-        },
-        "target": {
-          "name": "reference",
-          "type": "variable",
-        },
-      },
-      "message": "Variable 'reference' is declared but never used",
-      "range": {
-        "end": {
-          "character": 29,
-          "line": 11,
-        },
-        "start": {
-          "character": 4,
-          "line": 11,
-        },
-      },
-      "severity": 3,
-      "source": "agentscript-lint",
-    },
-  ],
-  "upstream_quick_fixes": [
-    {
-      "diagnostic_code": "unused-variable",
-      "diagnostic_line": 11,
-      "edits": [
-        {
-          "newText": "",
-          "range": {
-            "end": {
-              "character": 0,
-              "line": 12,
-            },
-            "start": {
-              "character": 0,
-              "line": 11,
-            },
-          },
-        },
-      ],
-      "preferred": true,
-      "title": "Remove unused variable",
-    },
-  ],
+  "upstream": [],
+  "upstream_quick_fixes": [],
 }
 `;
 

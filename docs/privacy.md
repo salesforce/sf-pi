@@ -20,33 +20,35 @@ SF Pi does not collect or transmit:
 - command-level usage from installed copies;
 - persistent user, device, or installation identifiers.
 
-## Pi runtime install telemetry
+## Pi runtime settings
 
-The upstream Pi runtime is separate from SF Pi. Pi can emit an anonymous
-install/update version ping after a fresh install or detected update and can
-perform a latest-version check.
+The upstream Pi runtime is separate from SF Pi. SF Pi does not write Pi's
+privacy or network settings; change them yourself in Pi's `settings.json` or
+through Pi's own commands.
 
-SF Pi opts users out of Pi's install/update ping by default. On the first session,
-it writes `enableInstallTelemetry: false` to Pi's global `settings.json` only
-when that key is unset. An explicit user choice is always preserved.
+Pi 1.7.0 and later send no install/update telemetry. The
+`enableInstallTelemetry` setting and the `PI_TELEMETRY` environment variable no
+longer have any effect.
 
-Manage the setting through the normal SF Pi Manager surface:
+Earlier SF Pi releases wrote `enableInstallTelemetry: false` to Pi's global
+`settings.json` and offered `/sf-pi telemetry`. That command is gone, and SF Pi
+leaves the existing key in place. To clean it up, edit the file by hand:
 
-```text
-/sf-pi telemetry status
-/sf-pi telemetry on
-/sf-pi telemetry off
-```
+1. Quit every running Pi session.
+2. Open Pi's global `settings.json` (`~/.pi/agent/settings.json`, or the
+   folder set by `PI_CODING_AGENT_DIR` or `--agent-dir`).
+3. Delete the `"enableInstallTelemetry": false` line, and the comma on the line
+   before it if that line is now the last entry in the object.
+4. Check that the file is still valid JSON, for example with
+   `node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" <path>`.
+5. Start Pi and run `/sf-pi doctor`.
 
-This default intentionally does not:
+Leaving the key is harmless. You can also remove a `PI_TELEMETRY` line from
+your shell profile.
 
-- disable Pi's latest-version check;
-- edit shell profiles or environment variables;
-- change which model provider receives user requests.
-
-Pi's latest-version check can be disabled separately with
-`PI_SKIP_VERSION_CHECK=1`, or all Pi network behavior can be constrained with
-Pi's documented offline mode.
+Pi's latest-version check is a separate Pi setting. Disable it with
+`PI_SKIP_VERSION_CHECK=1`, or limit all Pi network use with Pi's documented
+offline mode.
 
 ## Aggregate repository metrics
 

@@ -196,11 +196,6 @@ describe("getSfPiArgumentCompletions", () => {
     expect(labels("auto-update st")).toEqual(["status"]);
   });
 
-  it("returns full argument-tail values for telemetry actions", () => {
-    expect(values("telemetry o")).toEqual(["telemetry on", "telemetry off"]);
-    expect(labels("telemetry o")).toEqual(["on", "off"]);
-  });
-
   it("returns full argument-tail values for display profiles and scopes", () => {
     expect(values("display co")).toEqual(["display compact "]);
     expect(values("display compact pr")).toEqual(["display compact project"]);

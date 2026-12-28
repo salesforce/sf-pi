@@ -23,20 +23,33 @@ updates:
       semver-minor-days: 7
       semver-patch-days: 3
     groups:
+      # Every @sf-agentscript package must resolve to one locked version (see
+      # sf-agentscript package-coherence), so the production packages and the
+      # development dialect move together in one isolated pull request. It is
+      # listed first because a dependency joins the first group it matches.
+      agentscript-toolchain:
+        patterns:
+          - "@sf-agentscript/*"
+        update-types:
+          - minor
+          - patch
       dev-minor-and-patch:
         dependency-type: development
         update-types:
           - minor
           - patch
-        # Keep Agent Script dialect upgrades isolated so a regressed nested
-        # toolchain cannot block unrelated development dependency updates.
+        # Grouped updates do not always honor `ignore`, so keep Pi out of the
+        # group explicitly as well.
         exclude-patterns:
-          - "@sf-agentscript/agentfabric-dialect"
+          - "@earendil-works/*"
+          - "@sf-agentscript/*"
       prod-minor-and-patch:
         dependency-type: production
         update-types:
           - minor
           - patch
+        exclude-patterns:
+          - "@sf-agentscript/*"
     # Pi packages are the exact audited development SDK (Pi Runtime Audit
     # Edge), not routine grouped bumps. Advance them only with a dedicated
     # audit-edge change. Ignore every update type, not just majors.

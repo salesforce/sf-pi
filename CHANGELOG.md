@@ -7,6 +7,72 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## Unreleased
 
+## [0.368.2](https://github.com/salesforce/sf-pi/compare/v0.368.1...v0.368.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** refresh dependencies and group the Agent Script toolchain ([#1017](https://github.com/salesforce/sf-pi/issues/1017)) ([fe1cc47](https://github.com/salesforce/sf-pi/commit/fe1cc47c9686aa3d026e5fc47fcf81c8202f9b2a))
+
+## [0.368.1](https://github.com/salesforce/sf-pi/compare/v0.368.0...v0.368.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump the actions-minor-and-patch group across 1 directory with 8 updates ([#1014](https://github.com/salesforce/sf-pi/issues/1014)) ([42fce76](https://github.com/salesforce/sf-pi/commit/42fce76992d54879511113ede98c9410bc64d9c5))
+
+## [0.368.0](https://github.com/salesforce/sf-pi/compare/v0.367.4...v0.368.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **runtime:** SF Pi now requires Pi >=1.11.0 <2.0.0. On older Pi runtimes every SF Pi extension is skipped with repair guidance from `/sf-pi doctor runtime`. Paths with a leading @ now resolve literally.
+
+### Features
+
+* **runtime:** require Pi 1.11.0 and audit Pi 1.12.0 ([#1012](https://github.com/salesforce/sf-pi/issues/1012)) ([9940d58](https://github.com/salesforce/sf-pi/commit/9940d58e57b0638061f9e2b4aad181413242cf8d))
+
+## [0.367.4](https://github.com/salesforce/sf-pi/compare/v0.367.3...v0.367.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* **sf-conn:** resolve identity when an org denies userinfo ([#1000](https://github.com/salesforce/sf-pi/issues/1000)) ([abddb1b](https://github.com/salesforce/sf-pi/commit/abddb1ba47cb1548292b0674a6a10106b05772dd))
+
+## [0.367.3](https://github.com/salesforce/sf-pi/compare/v0.367.2...v0.367.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ci:** commit the first metrics archive snapshot ([#997](https://github.com/salesforce/sf-pi/issues/997)) ([f77c069](https://github.com/salesforce/sf-pi/commit/f77c069dffc3530707db1f98006be8c5b33fc313))
+* **deps:** bump the actions-minor-and-patch group across 1 directory with 3 updates ([#981](https://github.com/salesforce/sf-pi/issues/981)) ([bb84998](https://github.com/salesforce/sf-pi/commit/bb84998156703abd306f6e746ed1179e7561f675))
+* **deps:** bump the prod-minor-and-patch group across 1 directory with 6 updates ([#988](https://github.com/salesforce/sf-pi/issues/988)) ([6bc8011](https://github.com/salesforce/sf-pi/commit/6bc8011b826e61a8a271ffb59b662eb7de1907f1))
+
+## [0.367.2](https://github.com/salesforce/sf-pi/compare/v0.367.1...v0.367.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump the dev-minor-and-patch group across 1 directory with 10 updates ([#994](https://github.com/salesforce/sf-pi/issues/994)) ([5887cfe](https://github.com/salesforce/sf-pi/commit/5887cfe22dda5553235d3ec4bf19733310b38889))
+
+## [0.367.1](https://github.com/salesforce/sf-pi/compare/v0.367.0...v0.367.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ci:** isolate the sf-fin smoke test and unblock the metrics archive ([#995](https://github.com/salesforce/sf-pi/issues/995)) ([6917265](https://github.com/salesforce/sf-pi/commit/6917265de325de06bfdb34b025b403791e0bf038))
+
+## [0.367.0](https://github.com/salesforce/sf-pi/compare/v0.366.1...v0.367.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* **runtime:** SF Pi now requires Pi >=1.7.0 <2.0.0. On older Pi runtimes every SF Pi extension is skipped with repair guidance from `/sf-pi doctor runtime`. `/sf-pi telemetry` is removed.
+
+### Features
+
+* **runtime:** require Pi 1.7.0 and audit Pi 1.8.0 ([#992](https://github.com/salesforce/sf-pi/issues/992)) ([1403572](https://github.com/salesforce/sf-pi/commit/14035729aa2d34259b05faf5695cd2d66de97422))
+
 ## [0.366.1](https://github.com/salesforce/sf-pi/compare/v0.366.0...v0.366.1) (2026-11-23)
 
 
