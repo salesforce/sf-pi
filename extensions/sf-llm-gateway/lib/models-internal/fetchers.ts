@@ -93,6 +93,7 @@ export async function fetchGatewayModelIdDiscovery(
       mode?: unknown;
       max_input_tokens?: unknown;
       max_output_tokens?: unknown;
+      cost?: unknown;
     }>;
   };
   try {
@@ -125,10 +126,12 @@ export async function fetchGatewayModelIdDiscovery(
     const mode = entry.mode === "chat" || entry.mode === "responses" ? entry.mode : undefined;
     const maxInputTokens = positiveNumber(entry.max_input_tokens);
     const maxOutputTokens = positiveNumber(entry.max_output_tokens);
-    if (mode || maxInputTokens || maxOutputTokens) {
+    const cost = parseGatewayCost(entry.cost);
+    if (mode || maxInputTokens || maxOutputTokens || cost) {
       modelInfo[id] = {
         id,
         ...(mode ? { mode } : {}),
+        ...(cost ? { cost } : {}),
         ...(maxInputTokens ? { maxInputTokens } : {}),
         ...(maxOutputTokens ? { maxOutputTokens } : {}),
       };
@@ -212,6 +215,28 @@ export async function fetchGatewayModelInfoMap(
     if (signal?.aborted) throw error;
     return {};
   }
+}
+
+/** Discovery rates are per token; Pi's model contract uses USD per million. */
+function parseGatewayCost(value: unknown): GatewayModelInfoMap[string]["cost"] {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const raw = value as Record<string, unknown>;
+  const rate = (v: unknown): number | undefined =>
+    typeof v === "number" && v >= 0 && Number.isFinite(v * 1_000_000) ? v * 1_000_000 : undefined;
+  const input = rate(raw.input_token_cost);
+  const output = rate(raw.output_token_cost);
+  // Null cache rates mean the gateway supplies no separate cache price.
+  // Keep Pi's existing zero fallback; never borrow another provider's rates.
+  const cacheRead = raw.cache_read_cost == null ? 0 : rate(raw.cache_read_cost);
+  const cacheWrite = raw.cache_write_cost == null ? 0 : rate(raw.cache_write_cost);
+  if (
+    input === undefined ||
+    output === undefined ||
+    cacheRead === undefined ||
+    cacheWrite === undefined
+  )
+    return undefined;
+  return { input, output, cacheRead, cacheWrite };
 }
 
 function positiveNumber(value: unknown): number | undefined {

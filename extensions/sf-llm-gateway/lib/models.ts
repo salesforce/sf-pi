@@ -82,6 +82,8 @@ export type PiModelReference = Pick<
  */
 export interface GatewayModelInfo {
   id: string;
+  /** Gateway-advertised USD per million tokens, not reconciled billing. */
+  cost?: Model<GatewayApi>["cost"];
   mode?: "chat" | "responses" | string;
   /** Max input tokens advertised by the gateway. May be stale/low for some models. */
   maxInputTokens?: number;
@@ -320,7 +322,7 @@ export function toProviderModelConfig(
     api,
     reasoning: def.reasoning,
     input: def.input,
-    cost: { ...ZERO_COST },
+    cost: { ...(info?.cost ?? ZERO_COST) },
     contextWindow: def.contextWindow,
     maxTokens: def.maxTokens,
     ...(thinkingLevelMap ? { thinkingLevelMap: { ...thinkingLevelMap } } : {}),

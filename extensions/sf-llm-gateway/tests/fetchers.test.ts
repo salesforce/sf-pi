@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /** Tests for gateway discovery HTTP fetchers. */
+import { calculateCost } from "@earendil-works/pi-ai/models";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  buildDiscoveredModelList,
   fetchGatewayModelIdDiscovery,
   fetchGatewayModelIds,
   fetchGatewayModelInfoMap,
@@ -64,6 +66,83 @@ describe("gateway discovery fetchers", () => {
       ["example-chat-model", "example-responses-model"],
     );
   });
+
+  it.each([
+    [
+      "complete",
+      {
+        input_token_cost: 0.000002,
+        output_token_cost: 0.00001,
+        cache_read_cost: 0.0000001,
+        cache_write_cost: 0.0000025,
+      },
+      { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
+    ],
+    [
+      "nullable cache rates",
+      {
+        input_token_cost: 0.000002,
+        output_token_cost: 0.00001,
+        cache_read_cost: null,
+        cache_write_cost: null,
+      },
+      { input: 2, output: 10, cacheRead: 0, cacheWrite: 0 },
+    ],
+    [
+      "explicit zero",
+      { input_token_cost: 0, output_token_cost: 0 },
+      { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    ],
+    ["missing", undefined, undefined],
+    ["partial", { input_token_cost: 0.000002 }, undefined],
+    ["null input", { input_token_cost: null, output_token_cost: 0.00001 }, undefined],
+    ["negative", { input_token_cost: -1, output_token_cost: 0.00001 }, undefined],
+    ["string", { input_token_cost: "0.000002", output_token_cost: 0.00001 }, undefined],
+    ["overflow", { input_token_cost: Number.MAX_VALUE, output_token_cost: 0.00001 }, undefined],
+    [
+      "invalid cache",
+      { input_token_cost: 0.000002, output_token_cost: 0.00001, cache_read_cost: -1 },
+      undefined,
+    ],
+  ])(
+    "preserves %s discovery pricing through Pi's cost calculation",
+    async (_label, cost, expected) => {
+      globalThis.fetch = vi.fn(
+        async () => new Response(JSON.stringify({ data: [{ id: "example-priced-model", cost }] })),
+      ) as typeof fetch;
+      const discovery = await fetchGatewayModelIdDiscovery(
+        "https://gateway.example.test",
+        "test-key",
+      );
+      const discoveredCost = discovery.modelInfo["example-priced-model"]?.cost;
+      if (expected) {
+        for (const key of ["input", "output", "cacheRead", "cacheWrite"] as const) {
+          expect(discoveredCost?.[key]).toBeCloseTo(expected[key]);
+        }
+      } else {
+        expect(discoveredCost).toBeUndefined();
+      }
+      const [model] = buildDiscoveredModelList(discovery.ids, discovery.modelInfo);
+      expect(model.cost).toEqual(
+        discoveredCost ?? { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+      );
+      const usage = {
+        input: 1_000_000,
+        output: 1_000_000,
+        cacheRead: 1_000_000,
+        cacheWrite: 1_000_000,
+        totalTokens: 4_000_000,
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+      };
+      const calculated = calculateCost(
+        { ...model, provider: "sf-llm-gateway", baseUrl: "https://gateway.example.test" },
+        usage,
+      );
+      expect(calculated.total).toBeCloseTo(
+        expected ? expected.input + expected.output + expected.cacheRead + expected.cacheWrite : 0,
+      );
+    },
+  );
 
   it("returns zero models when discovery only returns sentinels", async () => {
     globalThis.fetch = vi.fn(
