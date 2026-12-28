@@ -125,6 +125,22 @@ describe("sf-skills skill state", () => {
     expect(state.live[0]?.evidence).toContain("read");
   });
 
+  it("matches a read path with a leading @ literally, as Pi's read tool does", () => {
+    const commands = [skillCommand("vendor-apex", `${CWD}/@vendor/skills/apex/SKILL.md`)];
+    const entries: SessionEntry[] = [
+      messageEntry("1", null, assistantToolCall("@vendor/skills/apex/SKILL.md")),
+    ];
+
+    const state = buildSkillsHudState({
+      branchEntries: entries,
+      sessionContext: buildSessionContext(entries),
+      commands,
+      cwd: CWD,
+    });
+
+    expect(state.live.map((skill) => skill.name)).toEqual(["vendor-apex"]);
+  });
+
   it("falls back to the SKILL.md directory name when skill commands are unavailable", () => {
     const entries: SessionEntry[] = [
       messageEntry("1", null, assistantToolCall("/skills/sf-flow/SKILL.md")),

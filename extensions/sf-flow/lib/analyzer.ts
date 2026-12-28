@@ -237,14 +237,13 @@ export async function resolveFlowFile(
   input: string,
   cwd: string,
 ): Promise<{ absolute: string; display: string }> {
-  const normalized = input.startsWith("@") ? input.slice(1) : input;
-  if (!normalized || normalized.includes("\0") || normalized.split(/[\\/]+/).includes("..")) {
+  if (!input || input.includes("\0") || input.split(/[\\/]+/).includes("..")) {
     throw new Error("file must be a workspace-contained Flow metadata path");
   }
   const workspace = await realpath(cwd);
-  const candidate = path.resolve(workspace, normalized);
+  const candidate = path.resolve(workspace, input);
   const absolute = await realpath(candidate).catch(() => {
-    throw new Error(`Flow file not found: ${normalized}`);
+    throw new Error(`Flow file not found: ${input}`);
   });
   const relative = path.relative(workspace, absolute);
   if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {

@@ -6,6 +6,8 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { clampThinkingLevel } from "@earendil-works/pi-ai";
+import { getBuiltinModels } from "@earendil-works/pi-ai/providers/all";
 import { RpcClient } from "@earendil-works/pi-coding-agent";
 
 import { API_KEY_ENV, PROVIDER_NAME } from "../lib/config.ts";
@@ -24,9 +26,13 @@ const cliPath = path.join(
 const extensionPath = path.join(repoRoot, "extensions", "sf-llm-gateway", "index.ts");
 
 // The Gateway admits only IDs in Pi's built-in catalog, and Pi retires old IDs
-// (Pi 1.7.0 removed gpt-4). Use IDs present in every audited runtime.
+// (Pi 1.7.0 removed gpt-4; Pi 1.11.0 removed gpt-5). Use IDs present in every
+// audited runtime.
 const DISCOVERED_PRIMARY_MODEL = "gpt-4.1";
 const DISCOVERED_SECONDARY_MODEL = "gpt-4o";
+// The non-gateway default must accept `low` and clamp `max` to `high`.
+const NON_GATEWAY_PROVIDER = "openai";
+const NON_GATEWAY_MODEL = "gpt-5.1";
 
 interface RuntimeHarness {
   client: RpcClient;
@@ -61,8 +67,8 @@ async function startRuntime(
   writeFileSync(
     settingsPath,
     `${JSON.stringify({
-      defaultProvider: "openai",
-      defaultModel: "gpt-5",
+      defaultProvider: NON_GATEWAY_PROVIDER,
+      defaultModel: NON_GATEWAY_MODEL,
       defaultThinkingLevel: thinkingLevel,
     })}\n`,
     "utf8",
@@ -144,8 +150,8 @@ async function startRuntime(
       OPENAI_API_KEY: "test-openai-key",
       ...extraEnv,
     },
-    provider: "openai",
-    model: "gpt-5",
+    provider: NON_GATEWAY_PROVIDER,
+    model: NON_GATEWAY_MODEL,
     args: [
       "--offline",
       "--no-extensions",
@@ -181,6 +187,13 @@ describe("Gateway thinking ownership through real Pi", () => {
   it("uses fixture models that Pi's catalog still backs", () => {
     expect(isPiCatalogBackedGatewayModelId(DISCOVERED_PRIMARY_MODEL)).toBe(true);
     expect(isPiCatalogBackedGatewayModelId(DISCOVERED_SECONDARY_MODEL)).toBe(true);
+
+    const fallback = getBuiltinModels(NON_GATEWAY_PROVIDER).find(
+      (model) => model.id === NON_GATEWAY_MODEL,
+    );
+    expect(fallback, `${NON_GATEWAY_PROVIDER}/${NON_GATEWAY_MODEL}`).toBeDefined();
+    expect(clampThinkingLevel(fallback!, "low")).toBe("low");
+    expect(clampThinkingLevel(fallback!, "max")).toBe("high");
   });
 
   it("preserves low across startup, commands, and Gateway model switches", async () => {
@@ -255,10 +268,13 @@ describe("Gateway thinking ownership through real Pi", () => {
 
       await client.prompt("/sf-llm-gateway off global");
       const offState = await client.getState();
-      expect(offState.model).toMatchObject({ provider: "openai", id: "gpt-5" });
+      expect(offState.model).toMatchObject({
+        provider: NON_GATEWAY_PROVIDER,
+        id: NON_GATEWAY_MODEL,
+      });
       expect(offState.thinkingLevel).toBe("high");
       // Pi 0.84.3 keeps thinking session-scoped unless saved; the user-owned
-      // settings value stays `max` even when gpt-5 resolves the session to `high`.
+      // settings value stays `max` even when the fallback resolves the session to `high`.
       expect(readSettings(settingsPath).defaultThinkingLevel).toBe("max");
     } finally {
       await runtime.stop();

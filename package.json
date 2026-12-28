@@ -142,16 +142,16 @@
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",
-    "@earendil-works/pi-coding-agent": ">=1.7.0 <2.0.0",
+    "@earendil-works/pi-coding-agent": ">=1.11.0 <2.0.0",
     "@earendil-works/pi-tui": "*",
     "typebox": "*"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.2.4",
-    "@earendil-works/pi-ai": "1.8.0",
-    "@earendil-works/pi-coding-agent": "1.8.0",
-    "@earendil-works/pi-tui": "1.8.0",
+    "@earendil-works/pi-ai": "1.12.0",
+    "@earendil-works/pi-coding-agent": "1.12.0",
+    "@earendil-works/pi-tui": "1.12.0",
     "@eslint/js": "^10.0.1",
     "@flow-scanner/lightning-flow-scanner-core": "6.20.0",
     "@sf-agentscript/agentfabric-dialect": "1.7.0",

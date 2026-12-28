@@ -387,8 +387,7 @@ function normalizePathForLookup(rawPath: string | undefined, cwd: string): strin
     return undefined;
   }
 
-  const withoutAt = rawPath.startsWith("@") ? rawPath.slice(1) : rawPath;
-  const resolved = path.isAbsolute(withoutAt) ? withoutAt : path.resolve(cwd, withoutAt);
+  const resolved = path.isAbsolute(rawPath) ? rawPath : path.resolve(cwd, rawPath);
   const normalized = path.normalize(resolved);
   return process.platform === "win32" ? normalized.toLowerCase() : normalized;
 }

@@ -37,9 +37,9 @@ describe("resolveToolPath", () => {
     );
   });
 
-  it("strips the @ prefix before resolving", () => {
+  it("keeps a leading @ as part of the path, as Pi's file tools do", () => {
     expect(resolveToolPath("@agents/Billing.agent", "/home/user/project")).toBe(
-      path.resolve("/home/user/project/agents/Billing.agent"),
+      path.resolve("/home/user/project/@agents/Billing.agent"),
     );
   });
 
@@ -49,9 +49,9 @@ describe("resolveToolPath", () => {
     );
   });
 
-  it("strips @ from absolute paths", () => {
+  it("treats an @-prefixed absolute-looking path as workspace-relative", () => {
     expect(resolveToolPath("@/absolute/path/Billing.agent", "/home/user/project")).toBe(
-      path.resolve("/absolute/path/Billing.agent"),
+      path.resolve("/home/user/project/@/absolute/path/Billing.agent"),
     );
   });
 });

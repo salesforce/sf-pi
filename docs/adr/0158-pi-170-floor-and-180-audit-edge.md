@@ -1,8 +1,9 @@
 ---
 id: "0158"
-status: accepted
+status: superseded
 date: 2026-12-04
 supersedes: ["0156"]
+supersededBy: ["0159"]
 ---
 
 # Pi 1.7.0 floor and Pi 1.8.0 audit edge
