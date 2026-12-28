@@ -410,7 +410,7 @@ async function main(): Promise<void> {
     `|---|---|---|---|`,
     ...steps.map(
       (s) =>
-        `| ${s.status === "pass" ? "✅" : s.status === "fail" ? "❌" : "⏭️"} | ${s.id} | ${s.ms} | ${s.note.replace(/\|/gu, "\\|")} |`,
+        `| ${s.status === "pass" ? "✅" : s.status === "fail" ? "❌" : "⏭️"} | ${s.id} | ${s.ms} | ${s.note.replace(/[\\|]/gu, "\\$&")} |`,
     ),
   ].join("\n");
   writeFileSync(path.join(outDir, "sf-fin-sweep.md"), md, { mode: 0o600 });
