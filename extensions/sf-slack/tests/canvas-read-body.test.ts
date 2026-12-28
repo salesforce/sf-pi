@@ -82,6 +82,36 @@ describe("canvasHtmlToMarkdown", () => {
   it("drops scripts and styles and returns an empty string for an empty body", () => {
     expect(canvasHtmlToMarkdown("<script>alert(1)</script><style>p{}</style>")).toBe("");
   });
+
+  it("never joins the text around a removed script or comment into new markup", () => {
+    const markdown = canvasHtmlToMarkdown(
+      "<p>kept</p><scr<script>x</script>ipt>y</script><!<!-- a -->-- b --><p>end</p>",
+    );
+    expect(markdown).toContain("kept");
+    expect(markdown).toContain("end");
+    expect(markdown).not.toMatch(/<script|<!--/i);
+  });
+
+  it("stays linear on script blocks nested to rebuild one another", () => {
+    let html = "<script>x</script>";
+    for (let level = 1; level < 80_000; level++) html = `<scr${html}ipt>x</script>`;
+    const started = performance.now();
+    expect(canvasHtmlToMarkdown(`<p>kept</p>${html}`)).not.toMatch(/<script/i);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
+  it("drops an unterminated tag from code text", () => {
+    expect(canvasHtmlToMarkdown('<p class="prettyprint line">value<script</p>')).toBe(
+      "```\nvalue\n```",
+    );
+  });
+
+  it("escapes backslashes as well as pipes in table cells", () => {
+    const markdown = canvasHtmlToMarkdown(
+      String.raw`<table><tr><th><p class="line">Path</p></th></tr><tr><td><p class="line">C:\temp\| x</p></td></tr></table>`,
+    );
+    expect(markdown).toContain(String.raw`| C:\\temp\\\| x |`);
+  });
 });
 
 describe("downloadSlackFileText", () => {

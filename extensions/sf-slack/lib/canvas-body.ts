@@ -55,8 +55,24 @@ function decodeEntities(text: string): string {
   });
 }
 
+/**
+ * Drop every tag, including one left unterminated at the end. Slack escapes a
+ * literal `<` as `&lt;`, and entities are decoded only after this, so a raw `<`
+ * here always starts markup.
+ */
 function stripTags(html: string): string {
-  return html.replace(/<[^>]+>/g, "");
+  return html.replace(/<[^>]*>?/g, "");
+}
+
+/**
+ * Drop comments and non-content elements in one linear pass. Each becomes a
+ * space, so the text on either side can never join into new markup (removing
+ * `<script>…</script>` from `<scr<script>…</script>ipt>` leaves `<scr ipt>`).
+ */
+function dropNonContent(html: string): string {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style|head|title)\b[\s\S]*?<\/\1>/gi, " ");
 }
 
 /** Collapse spaces on each line and drop leading and trailing blank lines. */
@@ -151,7 +167,7 @@ function tableToMarkdown(tableHtml: string): string {
     [...row[1].matchAll(/<t([hd])\b[^>]*>([\s\S]*?)<\/t\1>/gi)].map((cell) =>
       inline(cell[2].replace(/<\/p>\s*<p\b/gi, "</p> <p").replace(/<\/li>\s*<li\b/gi, "</li>; <li"))
         .replace(/\n+/g, " ")
-        .replace(/\|/g, "\\|"),
+        .replace(/[\\|]/g, "\\$&"),
     ),
   );
   const width = Math.max(0, ...rows.map((row) => row.length));
@@ -251,9 +267,7 @@ const BLOCK_START = /<(h[1-6]|table|ul|ol|p|pre|blockquote)\b([^>]*)>/gi;
 
 /** Convert a Slack canvas HTML export to markdown. */
 export function canvasHtmlToMarkdown(html: string): string {
-  const body = html
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<(script|style|head|title)\b[\s\S]*?<\/\1>/gi, "");
+  const body = dropNonContent(html);
 
   const blocks: string[] = [];
   let codeBlock = -1;
