@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildSessionContext,
@@ -126,7 +127,9 @@ describe("sf-skills skill state", () => {
   });
 
   it("matches a read path with a leading @ literally, as Pi's read tool does", () => {
-    const commands = [skillCommand("vendor-apex", `${CWD}/@vendor/skills/apex/SKILL.md`)];
+    // Pi reports resolved skill paths; on Windows those carry a drive letter.
+    const skillFile = path.resolve(CWD, "@vendor/skills/apex/SKILL.md");
+    const commands = [skillCommand("vendor-apex", skillFile)];
     const entries: SessionEntry[] = [
       messageEntry("1", null, assistantToolCall("@vendor/skills/apex/SKILL.md")),
     ];
